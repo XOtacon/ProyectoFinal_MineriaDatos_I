@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyección Poblacional Mundial — Análisis de Datos y Comparativa de Modelos</title>
+<style>
+  :root{--azul:#1a5276;--azul2:#2874a6;--teal:#148f77;--verde:#1e8449;--rojo:#c0392b;--naranja:#d68910;--gris:#5d6d7e;--fondo:#f4f6f8;--tarjeta:#ffffff;--borde:#dfe6e9;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,Helvetica,sans-serif;background:var(--fondo);color:#212f3c;line-height:1.55;}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 22px 60px;}
+  header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;border-radius:14px;padding:34px 38px;margin-bottom:26px;}
+  header h1{font-size:1.9em;letter-spacing:.3px;}
+  header p{margin-top:8px;opacity:.92;font-size:1.02em;}
+  header .meta{margin-top:14px;font-size:.85em;opacity:.8;}
+  h2{color:var(--azul);font-size:1.35em;margin:38px 0 6px;padding-bottom:8px;border-bottom:3px solid var(--azul2);}
+  h3{color:var(--azul2);font-size:1.08em;margin:22px 0 8px;}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:18px 0;}
+  .kpi{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;padding:16px 14px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .kpi .valor{font-size:1.75em;font-weight:700;color:var(--azul);}
+  .kpi .etiqueta{font-size:.8em;color:var(--gris);margin-top:4px;text-transform:uppercase;letter-spacing:.5px;}
+  .kpi.verde .valor{color:var(--verde);} .kpi.naranja .valor{color:var(--naranja);} .kpi.rojo .valor{color:var(--rojo);} .kpi.teal .valor{color:var(--teal);}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;padding:22px 24px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  table{width:100%;border-collapse:collapse;font-size:.95em;margin:12px 0;}
+  th{background:#eaf2f8;color:var(--azul);text-align:left;padding:10px 12px;border-bottom:2px solid var(--azul2);}
+  td{padding:9px 12px;border-bottom:1px solid var(--borde);}
+  tr:nth-child(even) td{background:#f8fafc;}
+  .ganador{color:var(--verde);font-weight:700;}
+  .perdedor{color:var(--rojo);}
+  .badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.78em;font-weight:700;}
+  .badge.win{background:#d4efdf;color:var(--verde);} .badge.lose{background:#fadbd8;color:var(--rojo);}
+  .barra-row{display:flex;align-items:center;margin:7px 0;font-size:.9em;}
+  .barra-label{width:190px;flex-shrink:0;color:#34495e;}
+  .barra-track{flex:1;background:#eaecee;border-radius:6px;height:20px;position:relative;overflow:hidden;}
+  .barra-fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:7px;color:#fff;font-size:.78em;font-weight:700;min-width:34px;}
+  .fill-azul{background:var(--azul2);} .fill-teal{background:var(--teal);} .fill-verde{background:var(--verde);} .fill-naranja{background:var(--naranja);} .fill-rojo{background:var(--rojo);} .fill-gris{background:#95a5a6;}
+  .leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:.82em;color:var(--gris);margin:8px 0 2px;}
+  .leyenda span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+  .leyenda .l-azul::before{background:var(--azul2);} .leyenda .l-teal::before{background:var(--teal);} .leyenda .l-naranja::before{background:var(--naranja);}
+  .veredicto{background:linear-gradient(135deg,#eafaf1,#d4efdf);border:1px solid #a9dfbf;border-left:6px solid var(--verde);border-radius:12px;padding:22px 26px;margin:20px 0;}
+  .veredicto h3{color:var(--verde);margin-top:0;}
+  .nota{background:#fef9e7;border-left:4px solid var(--naranja);border-radius:6px;padding:12px 16px;font-size:.88em;color:#7d6608;margin:14px 0;}
+  ul.claves{margin:8px 0 4px 22px;} ul.claves li{margin:5px 0;}
+  footer{margin-top:44px;font-size:.82em;color:var(--gris);text-align:center;border-top:1px solid var(--borde);padding-top:16px;}
+  .tag-modelo{font-weight:700;color:var(--azul);}
+  .cifra{font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Proyección Poblacional Mundial</h1>
+  <p>Análisis de datos, KPIs principales y comparativa de modelos predictivos — Evaluación y justificación de la elección del modelo</p>
+  <div class="meta">Datos: API ONU Population Data Portal (WPP 2024) + API Banco Mundial (PIB per cápita) · 236 países · Serie 1950–2050 · Generado: diciembre 2026 · Plataforma: Databricks (Delta Lake)</div>
+</header>
+
+<!-- ============ 1. KPIs ============ -->
+<h2>1. KPIs principales del proyecto</h2>
+<div class="kpi-grid">
+  <div class="kpi"><div class="valor">236</div><div class="etiqueta">Países analizados</div></div>
+  <div class="kpi"><div class="valor">87.320</div><div class="etiqueta">Registros ONU (5 indicadores, 1950–2023)</div></div>
+  <div class="kpi"><div class="valor">11.079</div><div class="etiqueta">Registros PIB pc Banco Mundial</div></div>
+  <div class="kpi"><div class="valor">8,06 B</div><div class="etiqueta">Población mundial 2023 (miles de millones)</div></div>
+  <div class="kpi teal"><div class="valor">9,66 B</div><div class="etiqueta">Proyección oficial ONU 2050</div></div>
+  <div class="kpi naranja"><div class="valor">10,50 B</div><div class="etiqueta">Proyección propia Holt 2050 (+8,7% vs ONU)</div></div>
+</div>
+
+<!-- ============ 2. ANÁLISIS DE DATOS ============ -->
+<h2>2. Análisis de los datos</h2>
+
+<div class="card">
+  <h3>2.1 Trayectoria de la población mundial (1950–2050)</h3>
+  <p>La población pasó de <span class="cifra">2,49 mil millones en 1950</span> a <span class="cifra">8,06 mil millones en 2023</span> — se más que triplicó en 73 años. Hacia 2050, la proyección oficial ONU apunta a <span class="cifra">9,66 mil millones</span> y nuestro modelo Holt (amortiguado) a <span class="cifra">10,50 mil millones</span>.</p>
+  <svg viewBox="0 0 640 250" style="width:100%;max-width:660px;margin:14px auto;display:block;" role="img" aria-label="Trayectoria población mundial">
+    <line x1="30" y1="230" x2="610" y2="230" stroke="#b0bec5" stroke-width="1"/>
+    <line x1="30" y1="10" x2="30" y2="230" stroke="#b0bec5" stroke-width="1"/>
+    <text x="30" y="245" font-size="11" fill="#5d6d7e">1950</text>
+    <text x="440" y="245" font-size="11" fill="#5d6d7e">2023</text>
+    <text x="590" y="245" font-size="11" fill="#5d6d7e">2050</text>
+    <polyline points="30,182.5 88,172.6 146,159.7 204,145.4 262,128.7 320,112.7 378,96.5 436,80.0 453.4,76.1" fill="none" stroke="#2874a6" stroke-width="3" stroke-linecap="round"/>
+    <polyline points="453.4,76.1 610,45.5" fill="none" stroke="#148f77" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <polyline points="453.4,76.1 610,29.5" fill="none" stroke="#d68910" stroke-width="2.5" stroke-dasharray="3 5"/>
+    <circle cx="453.4" cy="76.1" r="5" fill="#2874a6"/>
+    <circle cx="610" cy="45.5" r="5" fill="#148f77"/>
+    <circle cx="610" cy="29.5" r="5" fill="#d68910"/>
+    <text x="552" y="38" font-size="11" fill="#148f77" font-weight="bold">ONU 9,66B</text>
+    <text x="552" y="22" font-size="11" fill="#d68910" font-weight="bold">Holt 10,50B</text>
+    <text x="400" y="70" font-size="11" fill="#2874a6" font-weight="bold">8,06B</text>
+  </svg>
+  <div class="leyenda"><span class="l-azul">Observado (1950–2023)</span><span class="l-teal">ONU mediana 2050</span><span class="l-naranja">Holt propio 2050</span></div>
+</div>
+
+<div class="card">
+  <h3>2.2 Desaceleración del crecimiento: el hallazgo central</h3>
+  <p>El crecimiento anual medio del mundo cayó de <span class="cifra">2,05% en los años 1960</span> a <span class="cifra">1,17% en los 2010</span>: una desaceleración sostenida durante 60 años. Esto es precisamente lo que el modelo de Holt amortiguado captura (frena la tendencia histórica) y la razón técnica por la que las proyecciones ingenuas de tendencia lineal sobreestiman el futuro.</p>
+  <div style="margin-top:12px">
+    <div class="barra-row"><span class="barra-label">Años 1950</span><div class="barra-track"><div class="barra-fill fill-gris" style="width:93.7%">1,92%</div></div></div>
+    <div class="barra-row"><span class="barra-label">Años 1960</span><div class="barra-track"><div class="barra-fill fill-gris" style="width:100%">2,05%</div></div></div>
+    <div class="barra-row"><span class="barra-label">Años 1970</span><div class="barra-track"><div class="barra-fill fill-gris" style="width:91.2%">1,87%</div></div></div>
+    <div class="barra-row"><span class="barra-label">Años 1980</span><div class="barra-track"><div class="barra-fill fill-gris" style="width:88.8%">1,82%</div></div></div>
+    <div class="barra-row"><span class="barra-label">Años 1990</span><div class="barra-track"><div class="barra-fill fill-azul" style="width:72.2%">1,48%</div></div></div>
+    <div class="barra-row"><span class="barra-label">Años 2000</span><div class="barra-track"><div class="barra-fill fill-azul" style="width:63.4%">1,30%</div></div></div>
+    <div class="barra-row"><span class="barra-label">Años 2010</span><div class="barra-track"><div class="barra-fill fill-rojo" style="width:57.1%">1,17%</div></div></div>
+  </div>
+  <p style="font-size:.85em;color:var(--gris);margin-top:8px">Crecimiento anual medio de la población mundial por década (suma de los países con grupo de ingreso del Banco Mundial).</p>
+</div>
+
+<div class="card">
+  <h3>2.3 El nivel de ingreso determina el crecimiento poblacional</h3>
+  <p>Al cruzar con los grupos de ingreso del Banco Mundial, el patrón es inequívoco: los países de <b>ingreso bajo</b> mantienen un crecimiento alto (2,60% histórico → 2,39% proyectado), mientras los de <b>ingreso alto</b> caen a casi cero (1,11% → 0,59%). El desarrollo económico y la transición demográfica van de la mano.</p>
+  <div class="leyenda"><span class="l-azul">Crecimiento histórico 1950–2023</span><span class="l-teal">Crecimiento proyectado 2024–2050 (mediana por país)</span></div>
+  <div style="margin-top:6px">
+    <div class="barra-row"><span class="barra-label">Ingreso bajo</span><div class="barra-track"><div class="barra-fill fill-azul" style="width:100%">2,60%</div></div></div>
+    <div class="barra-row"><span class="barra-label"></span><div class="barra-track"><div class="barra-fill fill-teal" style="width:92%">2,39%</div></div></div>
+    <div class="barra-row"><span class="barra-label">Ingreso medio</span><div class="barra-track"><div class="barra-fill fill-azul" style="width:87%">2,26%</div></div></div>
+    <div class="barra-row"><span class="barra-label"></span><div class="barra-track"><div class="barra-fill fill-teal" style="width:57%">1,48%</div></div></div>
+    <div class="barra-row"><span class="barra-label">Ingreso medio-alto</span><div class="barra-track"><div class="barra-fill fill-azul" style="width:58%">1,51%</div></div></div>
+    <div class="barra-row"><span class="barra-label"></span><div class="barra-track"><div class="barra-fill fill-teal" style="width:13.5%">0,35%</div></div></div>
+    <div class="barra-row"><span class="barra-label">Ingreso alto</span><div class="barra-track"><div class="barra-fill fill-azul" style="width:42.7%">1,11%</div></div></div>
+    <div class="barra-row"><span class="barra-label"></span><div class="barra-track"><div class="barra-fill fill-teal" style="width:22.7%">0,59%</div></div></div>
+  </div>
+  <p style="font-size:.9em;margin-top:12px"><b>Países con mayor crecimiento proyectado a 2050:</b> Omán (6,74% anual), Emiratos Árabes Unidos (3,91%), Mayotte (3,52%), Kuwait (3,41%) y Chad (3,39%) — dominados por países del Golfo con migración laboral fuerte y países de África subsahariana.</p>
+</div>
+
+<div class="card">
+  <h3>2.4 Segmentación de países (K-Means, k=2, silueta 0,298)</h3>
+  <p>El clustering sobre 6 variables de desarrollo (log PIB pc, crecimiento del PIB, esperanza de vida, Δvida, crecimiento poblacional, log población) separa 201 países en dos regímenes demográficos nítidos:</p>
+  <table>
+    <tr><th>Cluster</th><th>Países</th><th>Perfil</th><th>TBN 2023 (mediana)</th><th>Esperanza de vida</th><th>PIB pc (mediana)</th></tr>
+    <tr><td><b>Cl. 0 — Transición avanzada</b></td><td>129</td><td>Fertilidad baja, población envejecida</td><td>10,8 nac./1000</td><td>77,7 años</td><td>$16.800</td></tr>
+    <tr><td><b>Cl. 1 — Transición temprana</b></td><td>72</td><td>Fertilidad alta, población joven</td><td>28,0 nac./1000</td><td>66,8 años</td><td>$1.400</td></tr>
+  </table>
+</div>
+
+<!-- ============ 3. COMPARATIVA POBLACIÓN ============ -->
+<h2>3. Comparativa de modelos — Proyección de población 2050</h2>
+<p><span class="tag-modelo">Modelo A: Holt amortiguado</span> (univariado, tendencia amortiguada sobre log-población, IC 95%) &nbsp;vs&nbsp; <span class="tag-modelo">Modelo B: ARIMAX(1,1,1)</span> (población ~ PIB per cápita como exógena, PIB futuro con Holt).</p>
+
+<div class="card">
+  <h3>3.1 Tablero de indicadores (backtest: entrenamiento 1950–2010, test 2011–2023)</h3>
+  <table>
+    <tr><th>Indicador</th><th>Holt amortiguado</th><th>ARIMAX (PIB)</th><th>Ganador</th></tr>
+    <tr><td>MAPE mediano en test</td><td class="ganador">1,56% <span class="badge win">✔</span></td><td class="perdedor">1,94% <span class="badge lose">✖</span></td><td>Holt</td></tr>
+    <tr><td>MAPE de Holt en los mismos 194 países del ARIMAX</td><td class="ganador">1,31%</td><td>—</td><td>Holt</td></tr>
+    <tr><td>% de países dentro de ±10% de la proyección ONU-2050</td><td class="ganador">46,6%</td><td class="perdedor">16,5%</td><td>Holt (×2,8)</td></tr>
+    <tr><td>% de países donde ARIMAX mejora a Holt</td><td>—</td><td>35,1%</td><td>Holt (en 64,9% de países Holt es mejor)</td></tr>
+    <tr><td>Signo del coeficiente β del PIB</td><td>—</td><td>Negativo en 97/194 países (efecto año a año ≈ nulo)</td><td>Holt</td></tr>
+    <tr><td>Países cubiertos</td><td>236</td><td>194 (requiere serie de PIB)</td><td>Holt</td></tr>
+    <tr><td>Complejidad / interpretabilidad</td><td>Simple, 2 parámetros, IC 95%</td><td>Requiere modelar además el PIB futuro</td><td>Holt</td></tr>
+    <tr><td>Proyección mundial 2050 (suma países)</td><td>10,50 B (+8,7% vs ONU)</td><td>—</td><td>Comparable</td></tr>
+  </table>
+
+  <h3>MAPE mediano en test (%)</h3>
+  <div class="barra-row"><span class="barra-label">Holt amortiguado</span><div class="barra-track"><div class="barra-fill fill-verde" style="width:80.4%">1,56%</div></div></div>
+  <div class="barra-row"><span class="barra-label">ARIMAX (PIB)</span><div class="barra-track"><div class="barra-fill fill-rojo" style="width:100%">1,94%</div></div></div>
+
+  <h3 style="margin-top:18px">% de países dentro de ±10% de la proyección oficial ONU-2050</h3>
+  <div class="barra-row"><span class="barra-label">Holt amortiguado</span><div class="barra-track"><div class="barra-fill fill-verde" style="width:46.6%">46,6%</div></div></div>
+  <div class="barra-row"><span class="barra-label">ARIMAX (PIB)</span><div class="barra-track"><div class="barra-fill fill-rojo" style="width:16.5%">16,5%</div></div></div>
+
+  <h3 style="margin-top:18px">¿Por qué elegimos Holt para la población?</h3>
+  <ul class="claves">
+    <li><b>Precisión:</b> MAPE mediano de 1,56% vs 1,94% — y en la comparación exacta (mismos 194 países), Holt logra 1,31%.</li>
+    <li><b>Validación externa:</b> 46,6% de los países caen dentro de ±10% de la proyección oficial ONU 2050, frente a solo 16,5% del ARIMAX. Converger con el estándar de oro (WPP 2024 de la ONU) es la validación más exigente disponible.</li>
+    <li><b>El PIB no aporta señal año a año:</b> aunque el desarrollo económico correlaciona con el crecimiento poblacional <i>entre países</i> (corte transversal), el β del PIB es casi nulo y negativo en 97 de 194 países — añadir el PIB como exógena introduce más ruido que señal.</li>
+    <li><b>Cobertura y simplicidad:</b> Holt cubre los 236 países (ARIMAX solo 194, por falta de PIB) y es un modelo parsimonioso con intervalos de confianza al 95%.</li>
+  </ul>
+</div>
+
+<!-- ============ 4. COMPARATIVA TBN ============ -->
+<h2>4. Comparativa de modelos — Proyección de Tasa Bruta de Natalidad 2030</h2>
+<p><span class="tag-modelo">Modelo A: K-Means por segmento de desarrollo</span> (caída anual mediana del cluster) &nbsp;vs&nbsp; <span class="tag-modelo">Modelo B: Holt amortiguado univariado</span> sobre la serie TBN 1950–2023 de cada país.</p>
+
+<div class="card">
+  <h3>4.1 Tablero de indicadores (backtest 2013→2023, 201 países)</h3>
+  <table>
+    <tr><th>Indicador</th><th>K-Means (segmentos)</th><th>Holt univariado</th><th>Ganador</th></tr>
+    <tr><td>MAPE mediano 2013→2023</td><td class="ganador">7,34% <span class="badge win">✔</span></td><td class="perdedor">12,29% <span class="badge lose">✖</span></td><td>K-Means</td></tr>
+    <tr><td>% de países con error &lt; 10%</td><td class="ganador">62,7%</td><td class="perdedor">40,3%</td><td>K-Means</td></tr>
+    <tr><td>Variables explicativas usadas</td><td>6 (PIB pc, esperanza de vida, Δvida, crecimiento pob., log pob.)</td><td>1 (solo la propia TBN)</td><td>Depende del objetivo</td></tr>
+  </table>
+
+  <h3>MAPE mediano del backtest (%)</h3>
+  <div class="barra-row"><span class="barra-label">K-Means por segmento</span><div class="barra-track"><div class="barra-fill fill-verde" style="width:59.7%">7,34%</div></div></div>
+  <div class="barra-row"><span class="barra-label">Holt univariado</span><div class="barra-track"><div class="barra-fill fill-rojo" style="width:100%">12,29%</div></div></div>
+
+  <h3 style="margin-top:18px">% de países con error &lt; 10%</h3>
+  <div class="barra-row"><span class="barra-label">K-Means por segmento</span><div class="barra-track"><div class="barra-fill fill-verde" style="width:62.7%">62,7%</div></div></div>
+  <div class="barra-row"><span class="barra-label">Holt univariado</span><div class="barra-track"><div class="barra-fill fill-rojo" style="width:40.3%">40,3%</div></div></div>
+
+  <h3 style="margin-top:18px">Proyección TBN por cluster: mediana 2023 → 2030</h3>
+  <div class="barra-row"><span class="barra-label">Cl.0 (129 países) 2023</span><div class="barra-track"><div class="barra-fill fill-gris" style="width:38.4%">10,8</div></div></div>
+  <div class="barra-row"><span class="barra-label">→ 2030 K-Means</span><div class="barra-track"><div class="barra-fill fill-verde" style="width:31.4%">8,8</div></div></div>
+  <div class="barra-row"><span class="barra-label">→ 2030 Holt</span><div class="barra-track"><div class="barra-fill fill-naranja" style="width:34.9%">9,8</div></div></div>
+  <div class="barra-row" style="margin-top:12px"><span class="barra-label">Cl.1 (72 países) 2023</span><div class="barra-track"><div class="barra-fill fill-gris" style="width:100%">28,0</div></div></div>
+  <div class="barra-row"><span class="barra-label">→ 2030 K-Means</span><div class="barra-track"><div class="barra-fill fill-verde" style="width:87.7%">24,5</div></div></div>
+  <div class="barra-row"><span class="barra-label">→ 2030 Holt</span><div class="barra-track"><div class="barra-fill fill-naranja" style="width:94.2%">26,4</div></div></div>
+  <p style="font-size:.85em;color:var(--gris);margin-top:6px">TBN en nacimientos por 1.000 habitantes por año (medianas por cluster).</p>
+
+  <h3 style="margin-top:18px">¿Por qué elegimos K-Means para la TBN?</h3>
+  <ul class="claves">
+    <li><b>Precisión:</b> MAPE mediano de 7,34% vs 12,29% (−40% de error) y casi 2/3 de los países con error &lt; 10%, frente a 40% del Holt.</li>
+    <li><b>Contexto demográfico que la serie sola no ve:</b> la TBN futura depende del <i>estadio de transición demográfica</i> del país (PIB pc, esperanza de vida), no solo de su historia de natalidad. El K-Means incorpora esa estructura transversal; por eso su backtest supera al univariado.</li>
+    <li><b>Robustez confirmada por convergencia:</b> ambos métodos independientes arrojan proyecciones con correlación 0,992 (diferencia mediana de solo −1,25 puntos), lo que valida la magnitud y dirección de la caída de la natalidad hacia 2030.</li>
+    <li><b>Caso Costa Rica (Cl.0):</b> TBN 10,2 (2023) → 8,2 (K-Means) / 9,1 (Holt) en 2030 — continúa la senda de baja natalidad propia de transición avanzada.</li>
+  </ul>
+</div>
+
+<!-- ============ 5. VEREDICTO ============ -->
+<h2>5. Veredicto final: qué modelo elegimos y por qué</h2>
+<div class="veredicto">
+  <h3>✔ Población 2050 → Holt amortiguado</h3>
+  <ul class="claves">
+    <li>Menor error de predicción: MAPE 1,56% vs 1,94% del ARIMAX (y 1,31% en comparación pareada).</li>
+    <li>Casi el triple de países dentro del ±10% de la proyección oficial ONU (46,6% vs 16,5%).</li>
+    <li>El PIB como exógena no mejora: β ≈ 0 (negativo en 97/194 países) y ARIMAX solo gana en 35,1% de los países.</li>
+    <li>Más simple, interpretable, con IC 95% y cobertura total (236 países).</li>
+  </ul>
+  <h3>✔ Tasa Bruta de Natalidad 2030 → K-Means por segmentos de desarrollo</h3>
+  <ul class="claves">
+    <li>Backtest 2013→2023: MAPE 7,34% vs 12,29% del Holt univariado.</li>
+    <li>62,7% de países con error &lt; 10% vs 40,3%.</li>
+    <li>Aprovecha el contexto socioeconómico (transición demográfica) que la serie histórica de un país no captura.</li>
+    <li>Concordancia con Holt (corr 0,992) confirma que ambos convergen en la misma conclusión: la natalidad mundial sigue cayendo.</li>
+  </ul>
+  <p style="margin-top:10px"><b>Conclusión del proyecto:</b> la elección del modelo no es “el más complejo gana”, sino el que mejor responde a la naturaleza de cada objetivo: para la <b>población total</b> basta la inercia de la propia serie (Holt amortiguado); para la <b>natalidad</b> el contexto de desarrollo del país (K-Means) aporta información decisiva. El desarrollo económico correlaciona con el crecimiento poblacional entre países, pero añadirlo año a año como variable exógena no mejora la proyección.</p>
+</div>
+
+<div class="nota">
+  <b>Nota metodológica:</b> backtest temporal con entrenamiento 1950–2010 y test 2011–2023 (población) y 1950–2013 / test 2013–2023 (TBN). La proyección ONU usada como referencia es la variante mediana WPP 2024. El Holt amortiguado proyecta sobre log-población; el ARIMAX(1,1,1) usa log-PIB per cápita (USD constantes 2015, Banco Mundial) como exógena, con PIB futuro 2024–2050 modelado con Holt amortiguado por país. Métrica principal: MAPE mediano por país (robusto a outliers); métrica secundaria: % de países dentro de ±10% de la proyección oficial ONU-2050. Fuente de datos: API ONU Population Data Portal (dataportalapi) y API del Banco Mundial, almacenadas como tablas Delta (unpd_*) en Databricks.
+</div>
+
+<footer>Informe generado a partir de las tablas Delta del proyecto (unpd_data_paises, unpd_proyeccion_metricas, unpd_arimax_metricas, unpd_tbn_backtest, unpd_tbn_proyeccion_2030, unpd_pib_pc, unpd_paises_clasificacion, unpd_onu_proyeccion) · Proyección Poblacional Mundial — POC · Databricks</footer>
+
+</div>
+</body>
+</html>
