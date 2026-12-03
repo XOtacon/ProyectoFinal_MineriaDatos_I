@@ -24,7 +24,7 @@
     color: #212f3c;
     line-height: 1.55;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
   header {
     background: linear-gradient(135deg, var(--azul), var(--azul2));
     color: #fff;
@@ -52,7 +52,6 @@
   }
   header a { color: #d4efdf; font-weight: 600; text-decoration: underline; }
 
-  /* Tabs */
   .tabs {
     display: flex;
     flex-wrap: wrap;
@@ -145,11 +144,17 @@
   .badge.win { background: #d4efdf; color: var(--verde); }
   .badge.comp { background: #fdebd0; color: #b9770e; }
 
+  .table-scroll {
+    max-height: 460px;
+    overflow-y: auto;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+  }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: .9em;
-    margin: 10px 0;
+    font-size: .88em;
+    margin: 6px 0;
   }
   th {
     background: #eaf2f8;
@@ -157,24 +162,45 @@
     text-align: left;
     padding: 9px 10px;
     border-bottom: 2px solid var(--azul2);
+    position: sticky;
+    top: 0;
+    z-index: 2;
   }
   td {
-    padding: 8px 10px;
+    padding: 7px 10px;
     border-bottom: 1px solid var(--borde);
   }
   tr:nth-child(even) td { background: #f8fafc; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .win-txt { color: var(--verde); font-weight: 700; }
-  .lose-txt { color: var(--rojo); }
+  .win-c { color: var(--verde); font-weight: 700; }
+  .lose-c { color: var(--rojo); }
 
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
   .search-box {
     width: 100%;
-    max-width: 340px;
+    max-width: 300px;
     padding: 7px 11px;
     border: 1px solid #bdc3c7;
     border-radius: 7px;
     font-size: .9em;
-    margin-bottom: 8px;
+  }
+  .filter-sel {
+    padding: 7px 11px;
+    border: 1px solid #bdc3c7;
+    border-radius: 7px;
+    font-size: .9em;
+    background: #fff;
+  }
+  .count-pill {
+    font-size: .84em;
+    color: var(--gris);
+    font-weight: 600;
   }
   .chart-wrap {
     margin: 14px 0 6px;
@@ -236,15 +262,15 @@
   <div class="kpi naranja"><div class="val">10,50 B</div><div class="lbl">Predicción Holt 2050 (+8,7% vs ONU)</div></div>
   <div class="kpi teal"><div class="val">9,66 B</div><div class="lbl">Referencia ONU WPP 2050</div></div>
   <div class="kpi verde"><div class="val">8,80 / 24,54</div><div class="lbl">TBN 2030 (Cl.0 / Cl.1, K-Means)</div></div>
-  <div class="kpi verde"><div class="val">1,56%</div><div class="lbl">MAPE Población (Holt amort.)</div></div>
-  <div class="kpi verde"><div class="val">7,34%</div><div class="lbl">MAPE TBN (K-Means k=2)</div></div>
+  <div class="kpi verde"><div class="val">1,56%</div><div class="lbl">MAPE Población (236 países)</div></div>
+  <div class="kpi verde"><div class="val">7,34%</div><div class="lbl">MAPE TBN (201 países)</div></div>
 </div>
 
 <div class="tabs">
   <button class="tab-btn active" onclick="openTab(event, 'tab-resumen')">1. Modelos Entrenados y Tablas Delta</button>
-  <button class="tab-btn" onclick="openTab(event, 'tab-poblacion')">2. Población 2050 (Holt vs. ARIMAX)</button>
-  <button class="tab-btn" onclick="openTab(event, 'tab-tbn')">3. Natalidad TBN 2030 (K-Means vs. Holt)</button>
-  <button class="tab-btn" onclick="openTab(event, 'tab-proy')">4. Proyecciones Finales y EDA</button>
+  <button class="tab-btn" onclick="openTab(event, 'tab-poblacion')">2. Población 2050 (236 Países)</button>
+  <button class="tab-btn" onclick="openTab(event, 'tab-tbn')">3. Natalidad TBN 2030 (201 Países)</button>
+  <button class="tab-btn" onclick="openTab(event, 'tab-proy')">4. Consolidado por País y EDA</button>
 </div>
 
 <!-- ==================== TAB 1 ==================== -->
@@ -273,9 +299,9 @@
       </tr>
       <tr>
         <td><strong>Caso focal Costa Rica</strong> (Cluster 0, ID 188)</td>
-        <td>TBN 2023: <strong>10,20 nac./1.000 hab.</strong></td>
-        <td class="win-c">TBN 2030: 8,20 nac./1.000 hab. (K-Means)</td>
-        <td>TBN 2030 Holt: <strong>9,10</strong> · Población ONU 2030: <strong>5.251.497 hab.</strong></td>
+        <td>Pob. 2023: <strong>5.105.525</strong> · TBN 2023: <strong>10,20</strong></td>
+        <td class="win-c">Pob. 2050: 5.565.622 (Holt) · TBN 2030: 8,20 (K-Means)</td>
+        <td>ONU 2050: <strong>5.331.491</strong> (+4,39%) · TBN Holt 2030: <strong>9,10</strong></td>
       </tr>
     </table>
   </div>
@@ -337,14 +363,14 @@
 
 <!-- ==================== TAB 2 ==================== -->
 <div id="tab-poblacion" class="tab-panel">
-  <h2>2. Resultados del Entrenamiento — Proyección Poblacional a 2050</h2>
+  <h2>2. Resultados del Entrenamiento y Proyecciones — Población 2050 (236 Países)</h2>
   <div class="card">
     <h3>Comparativa de desempeño (Backtest: entrenamiento 1950–2010 · prueba 2011–2023)</h3>
     <table>
       <tr><th>Métrica de evaluación</th><th>Holt amortiguado</th><th>ARIMAX(1,1,1) + PIB</th><th>Ganador</th></tr>
-      <tr><td>MAPE mediano en test (cobertura total)</td><td class="win-txt">1,56% (236 países)</td><td class="lose-txt">1,94% (194 países)</td><td>Holt</td></tr>
-      <tr><td>MAPE mediano pareado (mismos 194 países)</td><td class="win-txt">1,31%</td><td class="lose-txt">1,94%</td><td>Holt</td></tr>
-      <tr><td>Países dentro de ±10% de la proyección ONU-2050</td><td class="win-txt">46,6%</td><td class="lose-txt">16,5%</td><td>Holt (×2,8)</td></tr>
+      <tr><td>MAPE mediano en test (cobertura total)</td><td class="win-c">1,56% (236 países)</td><td class="lose-txt">1,94% (194 países)</td><td>Holt</td></tr>
+      <tr><td>MAPE mediano pareado (mismos 194 países)</td><td class="win-c">1,31%</td><td class="lose-txt">1,94%</td><td>Holt</td></tr>
+      <tr><td>Países dentro de ±10% de la proyección ONU-2050</td><td class="win-c">46,6%</td><td class="lose-txt">16,5%</td><td>Holt (×2,8)</td></tr>
       <tr><td>% de países donde ARIMAX supera a Holt</td><td>—</td><td>35,1% (Holt gana en 64,9%)</td><td>Holt</td></tr>
       <tr><td>Coeficiente <code>beta_pib</code> del PIB per cápita</td><td>—</td><td>Mediana −0,001 (negativo en 97/194)</td><td>Holt</td></tr>
       <tr><td>Proyección mundial agregada 2050</td><td>10,50 mil millones (+8,7% vs ONU 9,66 B)</td><td>11,31 mil millones (194 países)</td><td>Holt</td></tr>
@@ -356,26 +382,266 @@
   </div>
 
   <div class="card">
-    <h3>Muestra de resultados por país — Modelo Holt (Top 10 por menor MAPE en prueba)</h3>
-    <input type="text" class="search-box" placeholder="Filtrar país..." onkeyup="filterTable(this, 'tbl-holt')">
-    <table id="tbl-holt">
-      <tr><th>País</th><th>Variante elegida</th><th class="num">MAPE test</th><th class="num">Población 2023</th><th class="num">Holt 2050</th><th class="num">ONU 2050</th><th class="num">Dif. vs ONU</th></tr>
-      <tr><td>Nicaragua</td><td>Holt amortiguado</td><td class="num">0,04%</td><td class="num">6.823.613</td><td class="num">9.503.320</td><td class="num">8.756.430</td><td class="num">+8,53%</td></tr>
-      <tr><td>Lao People's Dem. Rep.</td><td>Holt lineal</td><td class="num">0,10%</td><td class="num">7.664.992</td><td class="num">11.162.966</td><td class="num">9.757.286</td><td class="num">+14,41%</td></tr>
-      <tr><td>Malawi</td><td>Holt amortiguado</td><td class="num">0,10%</td><td class="num">21.104.482</td><td class="num">37.800.682</td><td class="num">37.361.682</td><td class="num">+1,17%</td></tr>
-      <tr><td>Dem. People's Rep. of Korea</td><td>Holt lineal</td><td class="num">0,11%</td><td class="num">26.418.204</td><td class="num">28.948.982</td><td class="num">25.787.128</td><td class="num">+12,26%</td></tr>
-      <tr><td>Liechtenstein</td><td>Holt amortiguado</td><td class="num">0,13%</td><td class="num">39.598</td><td class="num">46.912</td><td class="num">43.012</td><td class="num">+9,07%</td></tr>
-      <tr><td>Slovakia</td><td>Holt lineal</td><td class="num">0,13%</td><td class="num">5.518.054</td><td class="num">6.878.591</td><td class="num">4.936.488</td><td class="num">+39,34%</td></tr>
-      <tr><td>Ethiopia</td><td>Holt amortiguado</td><td class="num">0,16%</td><td class="num">128.691.692</td><td class="num">245.729.232</td><td class="num">225.021.874</td><td class="num">+9,20%</td></tr>
-      <tr><td>Bangladesh</td><td>Holt lineal</td><td class="num">0,18%</td><td class="num">171.466.990</td><td class="num">238.472.422</td><td class="num">214.709.096</td><td class="num">+11,07%</td></tr>
-      <tr><td>Barbados</td><td>Holt amortiguado</td><td class="num">0,19%</td><td class="num">282.336</td><td class="num">282.501</td><td class="num">264.216</td><td class="num">+6,92%</td></tr>
-      <tr><td>El Salvador</td><td>Holt amortiguado</td><td class="num">0,19%</td><td class="num">6.309.624</td><td class="num">6.975.663</td><td class="num">6.663.346</td><td class="num">+4,69%</td></tr>
-    </table>
+    <h3>Proyección de población 2050 por país — Modelo ganador Holt (236 países completos)</h3>
+    <div class="controls-bar">
+      <input type="text" class="search-box" id="search-pop" placeholder="Buscar país (ej. Costa Rica, Mexico...)" onkeyup="filterPop()">
+      <select class="filter-sel" id="filter-mod" onchange="filterPop()">
+        <option value="">Todas las variantes Holt</option>
+        <option value="Holt amortiguado">Solo Holt amortiguado</option>
+        <option value="Holt lineal">Solo Holt lineal</option>
+      </select>
+      <span class="count-pill" id="count-pop">Mostrando 236 de 236 países</span>
+    </div>
+    <div class="table-scroll">
+      <table id="tbl-holt">
+        <thead>
+          <tr><th>País</th><th>Variante elegida</th><th class="num">MAPE test</th><th class="num">Población 2023</th><th class="num">Proyección Holt 2050</th><th class="num">Referencia ONU 2050</th><th class="num">Dif. vs ONU</th></tr>
+        </thead>
+        <tbody>
+          <tr data-mod="Holt lineal"><td>Afghanistan</td><td>Holt lineal</td><td class="num">2,17%</td><td class="num">41.454.761</td><td class="num">73.789.251</td><td class="num">76.885.134</td><td class="num win-c">-4,03%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Albania</td><td>Holt amortiguado</td><td class="num">5,52%</td><td class="num">2.811.655</td><td class="num">2.483.986</td><td class="num">2.240.166</td><td class="num ">+10,88%</td></tr>
+      <tr data-mod="Holt lineal"><td>Algeria</td><td>Holt lineal</td><td class="num">0,34%</td><td class="num">46.164.219</td><td class="num">69.194.975</td><td class="num">59.565.554</td><td class="num ">+16,17%</td></tr>
+      <tr data-mod="Holt lineal"><td>American Samoa</td><td>Holt lineal</td><td class="num">3,39%</td><td class="num">47.521</td><td class="num">29.933</td><td class="num">37.545</td><td class="num ">-20,27%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Andorra</td><td>Holt amortiguado</td><td class="num">13,37%</td><td class="num">80.856</td><td class="num">97.212</td><td class="num">82.195</td><td class="num ">+18,27%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Angola</td><td>Holt amortiguado</td><td class="num">0,82%</td><td class="num">36.749.906</td><td class="num">79.848.755</td><td class="num">74.295.394</td><td class="num win-c">+7,47%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Anguilla</td><td>Holt amortiguado</td><td class="num">3,77%</td><td class="num">14.410</td><td class="num">15.827</td><td class="num">14.552</td><td class="num win-c">+8,76%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Antigua and Barbuda</td><td>Holt amortiguado</td><td class="num">2,65%</td><td class="num">93.316</td><td class="num">101.786</td><td class="num">95.055</td><td class="num win-c">+7,08%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Argentina</td><td>Holt amortiguado</td><td class="num">0,65%</td><td class="num">45.538.401</td><td class="num">48.552.087</td><td class="num">48.308.944</td><td class="num win-c">+0,50%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Armenia</td><td>Holt amortiguado</td><td class="num">1,94%</td><td class="num">2.943.393</td><td class="num">3.943.055</td><td class="num">2.495.207</td><td class="num ">+58,03%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Aruba</td><td>Holt amortiguado</td><td class="num">1,45%</td><td class="num">107.938</td><td class="num">110.503</td><td class="num">100.002</td><td class="num ">+10,50%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Australia</td><td>Holt amortiguado</td><td class="num">0,41%</td><td class="num">26.451.124</td><td class="num">31.669.190</td><td class="num">32.506.970</td><td class="num win-c">-2,58%</td></tr>
+      <tr data-mod="Holt lineal"><td>Austria</td><td>Holt lineal</td><td class="num">2,81%</td><td class="num">9.130.429</td><td class="num">11.097.883</td><td class="num">8.724.332</td><td class="num ">+27,21%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Azerbaijan</td><td>Holt amortiguado</td><td class="num">0,70%</td><td class="num">10.318.207</td><td class="num">10.866.442</td><td class="num">11.224.923</td><td class="num win-c">-3,19%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Bahamas</td><td>Holt amortiguado</td><td class="num">3,30%</td><td class="num">399.440</td><td class="num">450.326</td><td class="num">424.265</td><td class="num win-c">+6,14%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Bahrain</td><td>Holt amortiguado</td><td class="num">2,63%</td><td class="num">1.569.666</td><td class="num">2.391.879</td><td class="num">2.139.464</td><td class="num ">+11,80%</td></tr>
+      <tr data-mod="Holt lineal"><td>Bangladesh</td><td>Holt lineal</td><td class="num">0,18%</td><td class="num">171.466.990</td><td class="num">238.472.422</td><td class="num">214.709.096</td><td class="num ">+11,07%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Barbados</td><td>Holt amortiguado</td><td class="num">0,19%</td><td class="num">282.336</td><td class="num">282.501</td><td class="num">264.216</td><td class="num win-c">+6,92%</td></tr>
+      <tr data-mod="Holt lineal"><td>Belarus</td><td>Holt lineal</td><td class="num">0,79%</td><td class="num">9.115.680</td><td class="num">7.691.011</td><td class="num">7.453.546</td><td class="num win-c">+3,19%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Belgium</td><td>Holt amortiguado</td><td class="num">3,95%</td><td class="num">11.712.893</td><td class="num">13.503.592</td><td class="num">11.870.906</td><td class="num ">+13,75%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Belize</td><td>Holt amortiguado</td><td class="num">2,19%</td><td class="num">411.106</td><td class="num">675.712</td><td class="num">516.627</td><td class="num ">+30,79%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Benin</td><td>Holt amortiguado</td><td class="num">0,23%</td><td class="num">14.111.034</td><td class="num">26.722.928</td><td class="num">24.433.810</td><td class="num win-c">+9,37%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Bermuda</td><td>Holt amortiguado</td><td class="num">1,17%</td><td class="num">64.698</td><td class="num">63.825</td><td class="num">56.937</td><td class="num ">+12,10%</td></tr>
+      <tr data-mod="Holt lineal"><td>Bhutan</td><td>Holt lineal</td><td class="num">0,91%</td><td class="num">786.385</td><td class="num">949.494</td><td class="num">882.340</td><td class="num win-c">+7,61%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Bolivia (Plurinational State of)</td><td>Holt amortiguado</td><td class="num">0,76%</td><td class="num">12.244.160</td><td class="num">17.013.882</td><td class="num">16.110.162</td><td class="num win-c">+5,61%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Bonaire, Sint Eustatius and Saba</td><td>Holt amortiguado</td><td class="num">6,21%</td><td class="num">29.898</td><td class="num">79.671</td><td class="num">34.742</td><td class="num ">+129,32%</td></tr>
+      <tr data-mod="Holt lineal"><td>Bosnia and Herzegovina</td><td>Holt lineal</td><td class="num">1,98%</td><td class="num">3.185.073</td><td class="num">2.695.941</td><td class="num">2.455.167</td><td class="num win-c">+9,81%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Botswana</td><td>Holt amortiguado</td><td class="num">2,88%</td><td class="num">2.480.244</td><td class="num">3.547.233</td><td class="num">3.437.430</td><td class="num win-c">+3,19%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Brazil</td><td>Holt amortiguado</td><td class="num">0,30%</td><td class="num">211.140.729</td><td class="num">230.576.336</td><td class="num">217.489.300</td><td class="num win-c">+6,02%</td></tr>
+      <tr data-mod="Holt lineal"><td>British Virgin Islands</td><td>Holt lineal</td><td class="num">9,34%</td><td class="num">38.985</td><td class="num">66.054</td><td class="num">40.340</td><td class="num ">+63,74%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Brunei Darussalam</td><td>Holt amortiguado</td><td class="num">2,62%</td><td class="num">458.948</td><td class="num">536.901</td><td class="num">519.551</td><td class="num win-c">+3,34%</td></tr>
+      <tr data-mod="Holt lineal"><td>Bulgaria</td><td>Holt lineal</td><td class="num">0,28%</td><td class="num">6.795.803</td><td class="num">6.032.340</td><td class="num">5.402.216</td><td class="num ">+11,66%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Burkina Faso</td><td>Holt amortiguado</td><td class="num">0,49%</td><td class="num">23.025.776</td><td class="num">40.786.322</td><td class="num">37.304.383</td><td class="num win-c">+9,33%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Burundi</td><td>Holt amortiguado</td><td class="num">7,16%</td><td class="num">13.689.450</td><td class="num">27.474.150</td><td class="num">24.131.720</td><td class="num ">+13,85%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Cabo Verde</td><td>Holt amortiguado</td><td class="num">3,97%</td><td class="num">522.330</td><td class="num">584.323</td><td class="num">566.134</td><td class="num win-c">+3,21%</td></tr>
+      <tr data-mod="Holt lineal"><td>Cambodia</td><td>Holt lineal</td><td class="num">0,78%</td><td class="num">17.423.880</td><td class="num">24.638.471</td><td class="num">21.931.455</td><td class="num ">+12,34%</td></tr>
+      <tr data-mod="Holt lineal"><td>Cameroon</td><td>Holt lineal</td><td class="num">0,24%</td><td class="num">28.372.687</td><td class="num">57.909.930</td><td class="num">51.096.317</td><td class="num ">+13,33%</td></tr>
+      <tr data-mod="Holt lineal"><td>Canada</td><td>Holt lineal</td><td class="num">0,21%</td><td class="num">39.299.104</td><td class="num">54.680.779</td><td class="num">45.621.882</td><td class="num ">+19,86%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Cayman Islands</td><td>Holt amortiguado</td><td class="num">1,85%</td><td class="num">73.038</td><td class="num">120.887</td><td class="num">103.958</td><td class="num ">+16,28%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Central African Republic</td><td>Holt amortiguado</td><td class="num">11,20%</td><td class="num">5.152.420</td><td class="num">6.014.821</td><td class="num">10.616.752</td><td class="num ">-43,35%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Chad</td><td>Holt amortiguado</td><td class="num">0,40%</td><td class="num">19.319.064</td><td class="num">47.539.919</td><td class="num">38.857.686</td><td class="num ">+22,34%</td></tr>
+      <tr data-mod="Holt lineal"><td>Chile</td><td>Holt lineal</td><td class="num">0,71%</td><td class="num">19.658.835</td><td class="num">22.742.284</td><td class="num">20.320.306</td><td class="num ">+11,92%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>China</td><td>Holt amortiguado</td><td class="num">0,46%</td><td class="num">1.422.584.932</td><td class="num">1.374.937.317</td><td class="num">1.260.289.094</td><td class="num win-c">+9,10%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>China, Hong Kong SAR</td><td>Holt amortiguado</td><td class="num">1,01%</td><td class="num">7.442.734</td><td class="num">8.147.095</td><td class="num">6.090.619</td><td class="num ">+33,76%</td></tr>
+      <tr data-mod="Holt lineal"><td>China, Macao SAR</td><td>Holt lineal</td><td class="num">3,33%</td><td class="num">713.912</td><td class="num">1.029.532</td><td class="num">668.860</td><td class="num ">+53,92%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>China, Taiwan Province of China</td><td>Holt amortiguado</td><td class="num">0,51%</td><td class="num">23.317.145</td><td class="num">21.335.374</td><td class="num">19.434.600</td><td class="num win-c">+9,78%</td></tr>
+      <tr data-mod="Holt lineal"><td>Colombia</td><td>Holt lineal</td><td class="num">0,62%</td><td class="num">52.321.152</td><td class="num">70.808.534</td><td class="num">59.385.356</td><td class="num ">+19,24%</td></tr>
+      <tr data-mod="Holt lineal"><td>Comoros</td><td>Holt lineal</td><td class="num">0,35%</td><td class="num">850.387</td><td class="num">1.429.351</td><td class="num">1.307.558</td><td class="num win-c">+9,31%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Congo</td><td>Holt amortiguado</td><td class="num">10,89%</td><td class="num">6.182.885</td><td class="num">11.339.499</td><td class="num">11.006.472</td><td class="num win-c">+3,03%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Cook Islands</td><td>Holt amortiguado</td><td class="num">18,95%</td><td class="num">14.222</td><td class="num">9.877</td><td class="num">9.337</td><td class="num win-c">+5,78%</td></tr>
+      <tr style="background:#eafaf1;font-weight:600;" data-mod="Holt amortiguado"><td>Costa Rica</td><td>Holt amortiguado</td><td class="num">1,17%</td><td class="num">5.105.526</td><td class="num">5.678.319</td><td class="num">5.354.150</td><td class="num win-c">+6,05%</td></tr>
+      <tr data-mod="Holt lineal"><td>Croatia</td><td>Holt lineal</td><td class="num">3,81%</td><td class="num">3.896.024</td><td class="num">3.610.362</td><td class="num">3.234.160</td><td class="num ">+11,63%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Cuba</td><td>Holt amortiguado</td><td class="num">0,90%</td><td class="num">11.019.930</td><td class="num">10.236.840</td><td class="num">9.382.000</td><td class="num win-c">+9,11%</td></tr>
+      <tr data-mod="Holt lineal"><td>Curaçao</td><td>Holt lineal</td><td class="num">5,25%</td><td class="num">185.427</td><td class="num">219.158</td><td class="num">173.498</td><td class="num ">+26,32%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Cyprus</td><td>Holt amortiguado</td><td class="num">0,63%</td><td class="num">1.344.976</td><td class="num">1.677.427</td><td class="num">1.508.482</td><td class="num ">+11,20%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Czechia</td><td>Holt amortiguado</td><td class="num">1,33%</td><td class="num">10.809.716</td><td class="num">12.292.517</td><td class="num">9.825.544</td><td class="num ">+25,11%</td></tr>
+      <tr data-mod="Holt lineal"><td>Côte d&#x27;Ivoire</td><td>Holt lineal</td><td class="num">1,79%</td><td class="num">31.165.654</td><td class="num">61.273.981</td><td class="num">55.746.985</td><td class="num win-c">+9,91%</td></tr>
+      <tr data-mod="Holt lineal"><td>Dem. People&#x27;s Rep. of Korea</td><td>Holt lineal</td><td class="num">0,11%</td><td class="num">26.418.204</td><td class="num">28.948.982</td><td class="num">25.787.128</td><td class="num ">+12,26%</td></tr>
+      <tr data-mod="Holt lineal"><td>Democratic Republic of the Congo</td><td>Holt lineal</td><td class="num">1,21%</td><td class="num">105.789.732</td><td class="num">255.074.351</td><td class="num">218.246.072</td><td class="num ">+16,87%</td></tr>
+      <tr data-mod="Holt lineal"><td>Denmark</td><td>Holt lineal</td><td class="num">0,48%</td><td class="num">5.948.136</td><td class="num">7.309.581</td><td class="num">6.124.838</td><td class="num ">+19,34%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Djibouti</td><td>Holt amortiguado</td><td class="num">0,74%</td><td class="num">1.152.944</td><td class="num">1.426.306</td><td class="num">1.530.540</td><td class="num win-c">-6,81%</td></tr>
+      <tr data-mod="Holt lineal"><td>Dominica</td><td>Holt lineal</td><td class="num">1,60%</td><td class="num">66.510</td><td class="num">58.521</td><td class="num">63.192</td><td class="num win-c">-7,39%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Dominican Republic</td><td>Holt amortiguado</td><td class="num">0,44%</td><td class="num">11.331.266</td><td class="num">13.976.477</td><td class="num">12.996.293</td><td class="num win-c">+7,54%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Ecuador</td><td>Holt amortiguado</td><td class="num">1,10%</td><td class="num">17.980.083</td><td class="num">22.194.532</td><td class="num">21.337.238</td><td class="num win-c">+4,02%</td></tr>
+      <tr data-mod="Holt lineal"><td>Egypt</td><td>Holt lineal</td><td class="num">0,98%</td><td class="num">114.535.772</td><td class="num">180.682.136</td><td class="num">161.630.192</td><td class="num ">+11,79%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>El Salvador</td><td>Holt amortiguado</td><td class="num">0,19%</td><td class="num">6.309.624</td><td class="num">6.975.663</td><td class="num">6.663.346</td><td class="num win-c">+4,69%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Equatorial Guinea</td><td>Holt amortiguado</td><td class="num">5,54%</td><td class="num">1.847.549</td><td class="num">3.221.868</td><td class="num">3.143.728</td><td class="num win-c">+2,49%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Eritrea</td><td>Holt amortiguado</td><td class="num">2,41%</td><td class="num">3.470.390</td><td class="num">3.726.385</td><td class="num">5.696.062</td><td class="num ">-34,58%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Estonia</td><td>Holt amortiguado</td><td class="num">1,19%</td><td class="num">1.367.196</td><td class="num">1.645.857</td><td class="num">1.174.268</td><td class="num ">+40,16%</td></tr>
+      <tr data-mod="Holt lineal"><td>Eswatini</td><td>Holt lineal</td><td class="num">0,72%</td><td class="num">1.230.506</td><td class="num">1.588.722</td><td class="num">1.505.331</td><td class="num win-c">+5,54%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Ethiopia</td><td>Holt amortiguado</td><td class="num">0,16%</td><td class="num">128.691.692</td><td class="num">245.729.232</td><td class="num">225.021.874</td><td class="num win-c">+9,20%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Falkland Islands (Malvinas)</td><td>Holt amortiguado</td><td class="num">8,48%</td><td class="num">3.476</td><td class="num">3.311</td><td class="num">3.176</td><td class="num win-c">+4,24%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Faroe Islands</td><td>Holt amortiguado</td><td class="num">7,76%</td><td class="num">54.714</td><td class="num">64.619</td><td class="num">63.036</td><td class="num win-c">+2,51%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Fiji</td><td>Holt amortiguado</td><td class="num">1,56%</td><td class="num">924.146</td><td class="num">1.037.659</td><td class="num">1.000.261</td><td class="num win-c">+3,74%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Finland</td><td>Holt amortiguado</td><td class="num">0,19%</td><td class="num">5.601.186</td><td class="num">6.093.995</td><td class="num">5.351.645</td><td class="num ">+13,87%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>France</td><td>Holt amortiguado</td><td class="num">0,37%</td><td class="num">66.438.822</td><td class="num">69.855.456</td><td class="num">68.219.675</td><td class="num win-c">+2,40%</td></tr>
+      <tr data-mod="Holt lineal"><td>French Guiana</td><td>Holt lineal</td><td class="num">3,62%</td><td class="num">303.402</td><td class="num">479.339</td><td class="num">471.916</td><td class="num win-c">+1,57%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>French Polynesia</td><td>Holt amortiguado</td><td class="num">0,58%</td><td class="num">281.118</td><td class="num">298.921</td><td class="num">284.750</td><td class="num win-c">+4,98%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Gabon</td><td>Holt amortiguado</td><td class="num">2,13%</td><td class="num">2.484.788</td><td class="num">4.323.544</td><td class="num">4.084.533</td><td class="num win-c">+5,85%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Gambia</td><td>Holt amortiguado</td><td class="num">0,92%</td><td class="num">2.697.846</td><td class="num">4.816.882</td><td class="num">4.301.896</td><td class="num ">+11,97%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Georgia</td><td>Holt amortiguado</td><td class="num">1,55%</td><td class="num">3.807.492</td><td class="num">4.066.825</td><td class="num">3.664.014</td><td class="num ">+10,99%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Germany</td><td>Holt amortiguado</td><td class="num">2,79%</td><td class="num">84.548.231</td><td class="num">88.796.338</td><td class="num">78.294.613</td><td class="num ">+13,41%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Ghana</td><td>Holt amortiguado</td><td class="num">0,70%</td><td class="num">33.787.914</td><td class="num">54.430.834</td><td class="num">50.553.047</td><td class="num win-c">+7,67%</td></tr>
+      <tr data-mod="Holt lineal"><td>Gibraltar</td><td>Holt lineal</td><td class="num">0,87%</td><td class="num">38.470</td><td class="num">70.883</td><td class="num">49.798</td><td class="num ">+42,34%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Greece</td><td>Holt amortiguado</td><td class="num">4,40%</td><td class="num">10.242.908</td><td class="num">7.438.366</td><td class="num">8.812.070</td><td class="num ">-15,59%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Greenland</td><td>Holt amortiguado</td><td class="num">1,85%</td><td class="num">55.922</td><td class="num">54.474</td><td class="num">49.898</td><td class="num win-c">+9,17%</td></tr>
+      <tr data-mod="Holt lineal"><td>Grenada</td><td>Holt lineal</td><td class="num">1,01%</td><td class="num">117.081</td><td class="num">121.709</td><td class="num">113.244</td><td class="num win-c">+7,48%</td></tr>
+      <tr data-mod="Holt lineal"><td>Guadeloupe</td><td>Holt lineal</td><td class="num">1,69%</td><td class="num">376.516</td><td class="num">210.732</td><td class="num">326.318</td><td class="num ">-35,42%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Guam</td><td>Holt amortiguado</td><td class="num">2,68%</td><td class="num">166.506</td><td class="num">203.290</td><td class="num">191.458</td><td class="num win-c">+6,18%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Guatemala</td><td>Holt amortiguado</td><td class="num">0,77%</td><td class="num">18.124.838</td><td class="num">26.671.994</td><td class="num">24.670.857</td><td class="num win-c">+8,11%</td></tr>
+      <tr data-mod="Holt lineal"><td>Guernsey</td><td>Holt lineal</td><td class="num">0,30%</td><td class="num">64.017</td><td class="num">72.412</td><td class="num">62.800</td><td class="num ">+15,31%</td></tr>
+      <tr data-mod="Holt lineal"><td>Guinea</td><td>Holt lineal</td><td class="num">0,31%</td><td class="num">14.405.468</td><td class="num">28.003.942</td><td class="num">23.404.584</td><td class="num ">+19,65%</td></tr>
+      <tr data-mod="Holt lineal"><td>Guinea-Bissau</td><td>Holt lineal</td><td class="num">0,52%</td><td class="num">2.153.339</td><td class="num">3.948.155</td><td class="num">3.438.608</td><td class="num ">+14,82%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Guyana</td><td>Holt amortiguado</td><td class="num">6,13%</td><td class="num">826.353</td><td class="num">904.499</td><td class="num">940.608</td><td class="num win-c">-3,84%</td></tr>
+      <tr data-mod="Holt lineal"><td>Haiti</td><td>Holt lineal</td><td class="num">1,40%</td><td class="num">11.637.398</td><td class="num">15.901.841</td><td class="num">14.710.862</td><td class="num win-c">+8,10%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Honduras</td><td>Holt amortiguado</td><td class="num">1,10%</td><td class="num">10.644.851</td><td class="num">16.395.675</td><td class="num">14.846.778</td><td class="num ">+10,43%</td></tr>
+      <tr data-mod="Holt lineal"><td>Hungary</td><td>Holt lineal</td><td class="num">0,24%</td><td class="num">9.686.464</td><td class="num">9.744.912</td><td class="num">8.725.347</td><td class="num ">+11,69%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Iceland</td><td>Holt amortiguado</td><td class="num">8,86%</td><td class="num">387.558</td><td class="num">542.393</td><td class="num">432.993</td><td class="num ">+25,27%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>India</td><td>Holt amortiguado</td><td class="num">1,39%</td><td class="num">1.438.069.596</td><td class="num">1.785.506.191</td><td class="num">1.679.589.259</td><td class="num win-c">+6,31%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Indonesia</td><td>Holt amortiguado</td><td class="num">0,79%</td><td class="num">281.190.066</td><td class="num">336.790.884</td><td class="num">320.712.950</td><td class="num win-c">+5,01%</td></tr>
+      <tr data-mod="Holt lineal"><td>Iran (Islamic Republic of)</td><td>Holt lineal</td><td class="num">0,31%</td><td class="num">90.608.707</td><td class="num">125.418.013</td><td class="num">101.861.994</td><td class="num ">+23,13%</td></tr>
+      <tr data-mod="Holt lineal"><td>Iraq</td><td>Holt lineal</td><td class="num">2,19%</td><td class="num">45.074.049</td><td class="num">82.781.837</td><td class="num">71.928.750</td><td class="num ">+15,09%</td></tr>
+      <tr data-mod="Holt lineal"><td>Ireland</td><td>Holt lineal</td><td class="num">1,95%</td><td class="num">5.196.630</td><td class="num">8.181.076</td><td class="num">5.970.042</td><td class="num ">+37,04%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Isle of Man</td><td>Holt amortiguado</td><td class="num">6,87%</td><td class="num">84.166</td><td class="num">84.689</td><td class="num">77.970</td><td class="num win-c">+8,62%</td></tr>
+      <tr data-mod="Holt lineal"><td>Israel</td><td>Holt lineal</td><td class="num">0,22%</td><td class="num">9.256.314</td><td class="num">14.524.094</td><td class="num">13.092.722</td><td class="num ">+10,93%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Italy</td><td>Holt amortiguado</td><td class="num">2,26%</td><td class="num">59.499.453</td><td class="num">58.018.819</td><td class="num">51.891.098</td><td class="num ">+11,81%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Jamaica</td><td>Holt amortiguado</td><td class="num">0,20%</td><td class="num">2.839.786</td><td class="num">2.848.785</td><td class="num">2.454.940</td><td class="num ">+16,04%</td></tr>
+      <tr data-mod="Holt lineal"><td>Japan</td><td>Holt lineal</td><td class="num">1,10%</td><td class="num">124.370.946</td><td class="num">108.589.331</td><td class="num">105.123.168</td><td class="num win-c">+3,30%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Jersey</td><td>Holt amortiguado</td><td class="num">1,48%</td><td class="num">103.674</td><td class="num">106.788</td><td class="num">104.766</td><td class="num win-c">+1,93%</td></tr>
+      <tr data-mod="Holt lineal"><td>Jordan</td><td>Holt lineal</td><td class="num">12,38%</td><td class="num">11.439.214</td><td class="num">17.678.600</td><td class="num">16.367.354</td><td class="num win-c">+8,01%</td></tr>
+      <tr data-mod="Holt lineal"><td>Kazakhstan</td><td>Holt lineal</td><td class="num">1,04%</td><td class="num">20.330.104</td><td class="num">30.187.371</td><td class="num">26.544.264</td><td class="num ">+13,72%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Kenya</td><td>Holt amortiguado</td><td class="num">3,60%</td><td class="num">55.339.002</td><td class="num">91.192.601</td><td class="num">83.593.239</td><td class="num win-c">+9,09%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Kiribati</td><td>Holt amortiguado</td><td class="num">3,02%</td><td class="num">132.530</td><td class="num">184.003</td><td class="num">182.622</td><td class="num win-c">+0,76%</td></tr>
+      <tr data-mod="Holt lineal"><td>Kosovo (under UNSC res. 1244)</td><td>Holt lineal</td><td class="num">1,18%</td><td class="num">1.700.030</td><td class="num">1.280.947</td><td class="num">1.643.618</td><td class="num ">-22,07%</td></tr>
+      <tr data-mod="Holt lineal"><td>Kuwait</td><td>Holt lineal</td><td class="num">4,66%</td><td class="num">4.838.782</td><td class="num">11.975.883</td><td class="num">6.367.756</td><td class="num ">+88,07%</td></tr>
+      <tr data-mod="Holt lineal"><td>Kyrgyzstan</td><td>Holt lineal</td><td class="num">1,10%</td><td class="num">7.073.516</td><td class="num">11.128.524</td><td class="num">9.642.952</td><td class="num ">+15,41%</td></tr>
+      <tr data-mod="Holt lineal"><td>Lao People&#x27;s Democratic Republic</td><td>Holt lineal</td><td class="num">0,10%</td><td class="num">7.664.992</td><td class="num">11.162.966</td><td class="num">9.757.286</td><td class="num ">+14,41%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Latvia</td><td>Holt amortiguado</td><td class="num">6,65%</td><td class="num">1.882.396</td><td class="num">1.904.986</td><td class="num">1.513.810</td><td class="num ">+25,84%</td></tr>
+      <tr data-mod="Holt lineal"><td>Lebanon</td><td>Holt lineal</td><td class="num">7,34%</td><td class="num">5.773.492</td><td class="num">6.614.456</td><td class="num">6.999.260</td><td class="num win-c">-5,50%</td></tr>
+      <tr data-mod="Holt lineal"><td>Lesotho</td><td>Holt lineal</td><td class="num">2,29%</td><td class="num">2.311.472</td><td class="num">3.113.558</td><td class="num">2.993.076</td><td class="num win-c">+4,03%</td></tr>
+      <tr data-mod="Holt lineal"><td>Liberia</td><td>Holt lineal</td><td class="num">1,33%</td><td class="num">5.493.031</td><td class="num">10.642.091</td><td class="num">8.910.530</td><td class="num ">+19,43%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Libya</td><td>Holt amortiguado</td><td class="num">9,83%</td><td class="num">7.305.659</td><td class="num">8.540.612</td><td class="num">9.260.606</td><td class="num win-c">-7,77%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Liechtenstein</td><td>Holt amortiguado</td><td class="num">0,13%</td><td class="num">39.598</td><td class="num">46.912</td><td class="num">43.012</td><td class="num win-c">+9,07%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Lithuania</td><td>Holt amortiguado</td><td class="num">6,45%</td><td class="num">2.854.099</td><td class="num">3.605.137</td><td class="num">2.258.774</td><td class="num ">+59,61%</td></tr>
+      <tr data-mod="Holt lineal"><td>Luxembourg</td><td>Holt lineal</td><td class="num">2,50%</td><td class="num">665.098</td><td class="num">1.077.784</td><td class="num">791.464</td><td class="num ">+36,18%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Madagascar</td><td>Holt amortiguado</td><td class="num">1,13%</td><td class="num">31.195.932</td><td class="num">58.000.721</td><td class="num">53.185.475</td><td class="num win-c">+9,05%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Malawi</td><td>Holt amortiguado</td><td class="num">0,10%</td><td class="num">21.104.482</td><td class="num">37.800.682</td><td class="num">37.361.682</td><td class="num win-c">+1,17%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Malaysia</td><td>Holt amortiguado</td><td class="num">1,10%</td><td class="num">35.126.298</td><td class="num">47.625.941</td><td class="num">44.289.772</td><td class="num win-c">+7,53%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Maldives</td><td>Holt amortiguado</td><td class="num">1,27%</td><td class="num">525.994</td><td class="num">573.152</td><td class="num">589.962</td><td class="num win-c">-2,85%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Mali</td><td>Holt amortiguado</td><td class="num">0,59%</td><td class="num">23.769.128</td><td class="num">50.275.719</td><td class="num">46.154.079</td><td class="num win-c">+8,93%</td></tr>
+      <tr data-mod="Holt lineal"><td>Malta</td><td>Holt lineal</td><td class="num">7,68%</td><td class="num">532.956</td><td class="num">679.171</td><td class="num">535.722</td><td class="num ">+26,78%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Marshall Islands</td><td>Holt amortiguado</td><td class="num">14,29%</td><td class="num">38.827</td><td class="num">18.519</td><td class="num">25.194</td><td class="num ">-26,50%</td></tr>
+      <tr data-mod="Holt lineal"><td>Martinique</td><td>Holt lineal</td><td class="num">3,24%</td><td class="num">346.002</td><td class="num">264.536</td><td class="num">282.070</td><td class="num win-c">-6,22%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Mauritania</td><td>Holt amortiguado</td><td class="num">0,35%</td><td class="num">5.022.442</td><td class="num">10.603.323</td><td class="num">9.415.598</td><td class="num ">+12,61%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Mauritius</td><td>Holt amortiguado</td><td class="num">1,51%</td><td class="num">1.273.588</td><td class="num">1.228.266</td><td class="num">1.107.196</td><td class="num ">+10,93%</td></tr>
+      <tr data-mod="Holt lineal"><td>Mayotte</td><td>Holt lineal</td><td class="num">3,62%</td><td class="num">316.016</td><td class="num">804.305</td><td class="num">645.426</td><td class="num ">+24,62%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Mexico</td><td>Holt amortiguado</td><td class="num">1,84%</td><td class="num">129.739.759</td><td class="num">159.951.176</td><td class="num">148.946.274</td><td class="num win-c">+7,39%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Micronesia (Fed. States of)</td><td>Holt amortiguado</td><td class="num">4,42%</td><td class="num">112.630</td><td class="num">124.669</td><td class="num">126.408</td><td class="num win-c">-1,38%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Monaco</td><td>Holt amortiguado</td><td class="num">2,91%</td><td class="num">38.956</td><td class="num">39.088</td><td class="num">36.756</td><td class="num win-c">+6,34%</td></tr>
+      <tr data-mod="Holt lineal"><td>Mongolia</td><td>Holt lineal</td><td class="num">3,84%</td><td class="num">3.431.932</td><td class="num">4.937.248</td><td class="num">4.501.493</td><td class="num win-c">+9,68%</td></tr>
+      <tr data-mod="Holt lineal"><td>Montenegro</td><td>Holt lineal</td><td class="num">1,49%</td><td class="num">633.552</td><td class="num">1.435.484</td><td class="num">533.295</td><td class="num ">+169,17%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Montserrat</td><td>Holt amortiguado</td><td class="num">11,56%</td><td class="num">4.420</td><td class="num">3.979</td><td class="num">3.692</td><td class="num win-c">+7,77%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Morocco</td><td>Holt amortiguado</td><td class="num">0,65%</td><td class="num">37.712.505</td><td class="num">48.194.216</td><td class="num">43.440.430</td><td class="num ">+10,94%</td></tr>
+      <tr data-mod="Holt lineal"><td>Mozambique</td><td>Holt lineal</td><td class="num">1,56%</td><td class="num">33.635.160</td><td class="num">74.667.043</td><td class="num">63.530.952</td><td class="num ">+17,53%</td></tr>
+      <tr data-mod="Holt lineal"><td>Myanmar</td><td>Holt lineal</td><td class="num">0,32%</td><td class="num">54.133.798</td><td class="num">65.376.028</td><td class="num">58.623.232</td><td class="num ">+11,52%</td></tr>
+      <tr data-mod="Holt lineal"><td>Namibia</td><td>Holt lineal</td><td class="num">6,36%</td><td class="num">2.963.095</td><td class="num">5.834.502</td><td class="num">4.512.300</td><td class="num ">+29,30%</td></tr>
+      <tr data-mod="Holt lineal"><td>Nepal</td><td>Holt lineal</td><td class="num">1,08%</td><td class="num">29.694.614</td><td class="num">29.137.916</td><td class="num">34.642.027</td><td class="num ">-15,89%</td></tr>
+      <tr data-mod="Holt lineal"><td>Netherlands</td><td>Holt lineal</td><td class="num">0,37%</td><td class="num">18.092.524</td><td class="num">23.991.044</td><td class="num">18.958.475</td><td class="num ">+26,55%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>New Caledonia</td><td>Holt amortiguado</td><td class="num">4,39%</td><td class="num">289.870</td><td class="num">360.446</td><td class="num">340.580</td><td class="num win-c">+5,83%</td></tr>
+      <tr data-mod="Holt lineal"><td>New Zealand</td><td>Holt lineal</td><td class="num">2,67%</td><td class="num">5.172.836</td><td class="num">6.416.099</td><td class="num">5.755.288</td><td class="num ">+11,48%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Nicaragua</td><td>Holt amortiguado</td><td class="num">0,04%</td><td class="num">6.823.613</td><td class="num">9.503.320</td><td class="num">8.756.430</td><td class="num win-c">+8,53%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Niger</td><td>Holt amortiguado</td><td class="num">0,32%</td><td class="num">26.159.867</td><td class="num">59.990.723</td><td class="num">52.513.876</td><td class="num ">+14,24%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Nigeria</td><td>Holt amortiguado</td><td class="num">1,30%</td><td class="num">227.882.945</td><td class="num">386.605.122</td><td class="num">359.185.556</td><td class="num win-c">+7,63%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Niue</td><td>Holt amortiguado</td><td class="num">3,84%</td><td class="num">1.818</td><td class="num">1.756</td><td class="num">1.966</td><td class="num ">-10,69%</td></tr>
+      <tr data-mod="Holt lineal"><td>North Macedonia</td><td>Holt lineal</td><td class="num">2,80%</td><td class="num">1.831.802</td><td class="num">1.618.190</td><td class="num">1.512.688</td><td class="num win-c">+6,97%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Northern Mariana Islands</td><td>Holt amortiguado</td><td class="num">2,38%</td><td class="num">45.143</td><td class="num">36.544</td><td class="num">42.764</td><td class="num ">-14,55%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Norway</td><td>Holt amortiguado</td><td class="num">1,42%</td><td class="num">5.519.167</td><td class="num">7.348.400</td><td class="num">5.899.829</td><td class="num ">+24,55%</td></tr>
+      <tr data-mod="Holt lineal"><td>Oman</td><td>Holt lineal</td><td class="num">21,44%</td><td class="num">5.049.269</td><td class="num">29.416.242</td><td class="num">7.827.002</td><td class="num ">+275,83%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Pakistan</td><td>Holt amortiguado</td><td class="num">5,20%</td><td class="num">247.504.496</td><td class="num">365.608.611</td><td class="num">371.863.793</td><td class="num win-c">-1,68%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Palau</td><td>Holt amortiguado</td><td class="num">5,97%</td><td class="num">17.728</td><td class="num">17.296</td><td class="num">15.518</td><td class="num ">+11,45%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Panama</td><td>Holt amortiguado</td><td class="num">0,41%</td><td class="num">4.458.759</td><td class="num">6.182.789</td><td class="num">5.630.680</td><td class="num win-c">+9,81%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Papua New Guinea</td><td>Holt amortiguado</td><td class="num">2,84%</td><td class="num">10.389.635</td><td class="num">16.395.312</td><td class="num">14.906.590</td><td class="num win-c">+9,99%</td></tr>
+      <tr data-mod="Holt lineal"><td>Paraguay</td><td>Holt lineal</td><td class="num">1,55%</td><td class="num">6.844.146</td><td class="num">9.540.559</td><td class="num">8.640.464</td><td class="num ">+10,42%</td></tr>
+      <tr data-mod="Holt lineal"><td>Peru</td><td>Holt lineal</td><td class="num">3,11%</td><td class="num">33.845.617</td><td class="num">45.546.914</td><td class="num">40.583.876</td><td class="num ">+12,23%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Philippines</td><td>Holt amortiguado</td><td class="num">2,65%</td><td class="num">114.891.199</td><td class="num">137.360.015</td><td class="num">134.373.439</td><td class="num win-c">+2,22%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Poland</td><td>Holt amortiguado</td><td class="num">1,00%</td><td class="num">38.762.844</td><td class="num">45.448.722</td><td class="num">32.814.096</td><td class="num ">+38,50%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Portugal</td><td>Holt amortiguado</td><td class="num">1,78%</td><td class="num">10.430.738</td><td class="num">10.559.849</td><td class="num">9.770.270</td><td class="num win-c">+8,08%</td></tr>
+      <tr data-mod="Holt lineal"><td>Puerto Rico</td><td>Holt lineal</td><td class="num">4,73%</td><td class="num">3.242.022</td><td class="num">3.270.610</td><td class="num">2.503.994</td><td class="num ">+30,62%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Qatar</td><td>Holt amortiguado</td><td class="num">10,14%</td><td class="num">2.979.082</td><td class="num">5.059.883</td><td class="num">4.164.460</td><td class="num ">+21,50%</td></tr>
+      <tr data-mod="Holt lineal"><td>Republic of Korea</td><td>Holt lineal</td><td class="num">1,36%</td><td class="num">51.748.739</td><td class="num">50.845.161</td><td class="num">45.143.134</td><td class="num ">+12,63%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Republic of Moldova</td><td>Holt amortiguado</td><td class="num">2,00%</td><td class="num">3.067.070</td><td class="num">3.634.473</td><td class="num">2.351.809</td><td class="num ">+54,54%</td></tr>
+      <tr data-mod="Holt lineal"><td>Republic of Naoero</td><td>Holt lineal</td><td class="num">8,13%</td><td class="num">11.875</td><td class="num">14.058</td><td class="num">15.758</td><td class="num ">-10,79%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Romania</td><td>Holt amortiguado</td><td class="num">0,37%</td><td class="num">19.118.478</td><td class="num">18.354.665</td><td class="num">16.027.266</td><td class="num ">+14,52%</td></tr>
+      <tr data-mod="Holt lineal"><td>Russian Federation</td><td>Holt lineal</td><td class="num">0,75%</td><td class="num">145.440.500</td><td class="num">141.726.780</td><td class="num">136.132.775</td><td class="num win-c">+4,11%</td></tr>
+      <tr data-mod="Holt lineal"><td>Rwanda</td><td>Holt lineal</td><td class="num">1,70%</td><td class="num">13.954.472</td><td class="num">27.836.474</td><td class="num">22.707.910</td><td class="num ">+22,58%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Réunion</td><td>Holt amortiguado</td><td class="num">2,70%</td><td class="num">874.883</td><td class="num">937.066</td><td class="num">941.413</td><td class="num win-c">-0,46%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Saint Barthélemy</td><td>Holt amortiguado</td><td class="num">1,24%</td><td class="num">11.085</td><td class="num">14.339</td><td class="num">12.788</td><td class="num ">+12,12%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Saint Helena</td><td>Holt amortiguado</td><td class="num">1,88%</td><td class="num">5.288</td><td class="num">4.535</td><td class="num">3.968</td><td class="num ">+14,29%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Saint Kitts and Nevis</td><td>Holt amortiguado</td><td class="num">0,96%</td><td class="num">46.758</td><td class="num">47.311</td><td class="num">44.250</td><td class="num win-c">+6,92%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Saint Lucia</td><td>Holt amortiguado</td><td class="num">0,99%</td><td class="num">179.284</td><td class="num">190.201</td><td class="num">172.080</td><td class="num ">+10,53%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Saint Martin (French part)</td><td>Holt amortiguado</td><td class="num">14,12%</td><td class="num">27.514</td><td class="num">13.630</td><td class="num">18.795</td><td class="num ">-27,48%</td></tr>
+      <tr data-mod="Holt lineal"><td>Saint Pierre and Miquelon</td><td>Holt lineal</td><td class="num">1,68%</td><td class="num">5.682</td><td class="num">4.474</td><td class="num">4.258</td><td class="num win-c">+5,06%</td></tr>
+      <tr data-mod="Holt lineal"><td>Saint Vincent and the Grenadines</td><td>Holt lineal</td><td class="num">0,68%</td><td class="num">101.322</td><td class="num">83.613</td><td class="num">88.942</td><td class="num win-c">-5,99%</td></tr>
+      <tr data-mod="Holt lineal"><td>Samoa</td><td>Holt lineal</td><td class="num">0,85%</td><td class="num">216.663</td><td class="num">258.188</td><td class="num">272.726</td><td class="num win-c">-5,33%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>San Marino</td><td>Holt amortiguado</td><td class="num">3,19%</td><td class="num">33.732</td><td class="num">31.764</td><td class="num">33.696</td><td class="num win-c">-5,73%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Sao Tome and Principe</td><td>Holt amortiguado</td><td class="num">2,07%</td><td class="num">230.872</td><td class="num">381.872</td><td class="num">365.114</td><td class="num win-c">+4,59%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Saudi Arabia</td><td>Holt amortiguado</td><td class="num">9,24%</td><td class="num">33.264.292</td><td class="num">74.849.633</td><td class="num">47.693.910</td><td class="num ">+56,94%</td></tr>
+      <tr data-mod="Holt lineal"><td>Senegal</td><td>Holt lineal</td><td class="num">2,99%</td><td class="num">18.077.574</td><td class="num">34.441.644</td><td class="num">30.364.954</td><td class="num ">+13,43%</td></tr>
+      <tr data-mod="Holt lineal"><td>Serbia</td><td>Holt lineal</td><td class="num">1,83%</td><td class="num">6.773.201</td><td class="num">6.304.514</td><td class="num">5.532.870</td><td class="num ">+13,95%</td></tr>
+      <tr data-mod="Holt lineal"><td>Seychelles</td><td>Holt lineal</td><td class="num">6,31%</td><td class="num">127.950</td><td class="num">214.631</td><td class="num">141.746</td><td class="num ">+51,42%</td></tr>
+      <tr data-mod="Holt lineal"><td>Sierra Leone</td><td>Holt lineal</td><td class="num">2,16%</td><td class="num">8.460.512</td><td class="num">15.304.193</td><td class="num">12.948.325</td><td class="num ">+18,19%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Singapore</td><td>Holt amortiguado</td><td class="num">3,76%</td><td class="num">5.789.090</td><td class="num">8.093.610</td><td class="num">6.081.692</td><td class="num ">+33,08%</td></tr>
+      <tr data-mod="Holt lineal"><td>Sint Maarten (Dutch part)</td><td>Holt lineal</td><td class="num">6,88%</td><td class="num">42.749</td><td class="num">63.036</td><td class="num">51.016</td><td class="num ">+23,56%</td></tr>
+      <tr data-mod="Holt lineal"><td>Slovakia</td><td>Holt lineal</td><td class="num">0,13%</td><td class="num">5.518.054</td><td class="num">6.878.591</td><td class="num">4.936.488</td><td class="num ">+39,34%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Slovenia</td><td>Holt amortiguado</td><td class="num">0,82%</td><td class="num">2.118.396</td><td class="num">2.158.221</td><td class="num">1.981.553</td><td class="num win-c">+8,92%</td></tr>
+      <tr data-mod="Holt lineal"><td>Solomon Islands</td><td>Holt lineal</td><td class="num">3,98%</td><td class="num">800.006</td><td class="num">1.527.687</td><td class="num">1.309.110</td><td class="num ">+16,70%</td></tr>
+      <tr data-mod="Holt lineal"><td>Somalia</td><td>Holt lineal</td><td class="num">3,68%</td><td class="num">18.358.615</td><td class="num">42.162.653</td><td class="num">37.206.512</td><td class="num ">+13,32%</td></tr>
+      <tr data-mod="Holt lineal"><td>South Africa</td><td>Holt lineal</td><td class="num">1,88%</td><td class="num">63.212.384</td><td class="num">90.476.239</td><td class="num">79.177.328</td><td class="num ">+14,27%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>South Sudan</td><td>Holt amortiguado</td><td class="num">30,75%</td><td class="num">11.483.374</td><td class="num">17.812.478</td><td class="num">18.341.974</td><td class="num win-c">-2,89%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Spain</td><td>Holt amortiguado</td><td class="num">2,08%</td><td class="num">47.911.580</td><td class="num">49.544.365</td><td class="num">44.928.558</td><td class="num ">+10,27%</td></tr>
+      <tr data-mod="Holt lineal"><td>Sri Lanka</td><td>Holt lineal</td><td class="num">1,25%</td><td class="num">22.971.617</td><td class="num">26.986.988</td><td class="num">24.813.690</td><td class="num win-c">+8,76%</td></tr>
+      <tr data-mod="Holt lineal"><td>State of Palestine</td><td>Holt lineal</td><td class="num">0,50%</td><td class="num">5.409.202</td><td class="num">9.133.268</td><td class="num">8.451.891</td><td class="num win-c">+8,06%</td></tr>
+      <tr data-mod="Holt lineal"><td>Sudan</td><td>Holt lineal</td><td class="num">2,01%</td><td class="num">50.042.790</td><td class="num">71.596.009</td><td class="num">85.206.382</td><td class="num ">-15,97%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Suriname</td><td>Holt amortiguado</td><td class="num">0,42%</td><td class="num">628.886</td><td class="num">747.011</td><td class="num">733.904</td><td class="num win-c">+1,79%</td></tr>
+      <tr data-mod="Holt lineal"><td>Sweden</td><td>Holt lineal</td><td class="num">0,72%</td><td class="num">10.551.494</td><td class="num">12.440.236</td><td class="num">11.309.630</td><td class="num win-c">+10,00%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Switzerland</td><td>Holt amortiguado</td><td class="num">0,37%</td><td class="num">8.870.561</td><td class="num">10.445.088</td><td class="num">9.342.586</td><td class="num ">+11,80%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Syrian Arab Republic</td><td>Holt amortiguado</td><td class="num">24,54%</td><td class="num">23.594.623</td><td class="num">53.766.077</td><td class="num">37.793.372</td><td class="num ">+42,26%</td></tr>
+      <tr data-mod="Holt lineal"><td>Tajikistan</td><td>Holt lineal</td><td class="num">1,85%</td><td class="num">10.389.798</td><td class="num">17.916.383</td><td class="num">15.574.642</td><td class="num ">+15,04%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Thailand</td><td>Holt amortiguado</td><td class="num">1,23%</td><td class="num">71.702.435</td><td class="num">70.957.246</td><td class="num">66.382.735</td><td class="num win-c">+6,89%</td></tr>
+      <tr data-mod="Holt lineal"><td>Timor-Leste</td><td>Holt lineal</td><td class="num">2,85%</td><td class="num">1.384.286</td><td class="num">2.161.841</td><td class="num">1.889.250</td><td class="num ">+14,43%</td></tr>
+      <tr data-mod="Holt lineal"><td>Togo</td><td>Holt lineal</td><td class="num">1,26%</td><td class="num">9.304.338</td><td class="num">17.470.496</td><td class="num">15.584.778</td><td class="num ">+12,10%</td></tr>
+      <tr data-mod="Holt lineal"><td>Tokelau</td><td>Holt lineal</td><td class="num">11,47%</td><td class="num">2.398</td><td class="num">8.273</td><td class="num">3.822</td><td class="num ">+116,50%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Tonga</td><td>Holt amortiguado</td><td class="num">2,49%</td><td class="num">104.598</td><td class="num">96.780</td><td class="num">105.194</td><td class="num win-c">-8,00%</td></tr>
+      <tr data-mod="Holt lineal"><td>Trinidad and Tobago</td><td>Holt lineal</td><td class="num">0,68%</td><td class="num">1.502.932</td><td class="num">1.708.325</td><td class="num">1.399.800</td><td class="num ">+22,04%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Tunisia</td><td>Holt amortiguado</td><td class="num">0,40%</td><td class="num">12.200.431</td><td class="num">14.260.961</td><td class="num">13.145.141</td><td class="num win-c">+8,49%</td></tr>
+      <tr data-mod="Holt lineal"><td>Turkmenistan</td><td>Holt lineal</td><td class="num">1,09%</td><td class="num">7.364.438</td><td class="num">12.102.137</td><td class="num">9.639.708</td><td class="num ">+25,54%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Turks and Caicos Islands</td><td>Holt amortiguado</td><td class="num">1,75%</td><td class="num">46.198</td><td class="num">55.445</td><td class="num">50.988</td><td class="num win-c">+8,74%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Tuvalu</td><td>Holt amortiguado</td><td class="num">7,56%</td><td class="num">9.816</td><td class="num">7.995</td><td class="num">9.780</td><td class="num ">-18,25%</td></tr>
+      <tr data-mod="Holt lineal"><td>Türkiye</td><td>Holt lineal</td><td class="num">2,44%</td><td class="num">87.270.502</td><td class="num">93.194.664</td><td class="num">91.258.061</td><td class="num win-c">+2,12%</td></tr>
+      <tr data-mod="Holt lineal"><td>Uganda</td><td>Holt lineal</td><td class="num">1,11%</td><td class="num">48.656.602</td><td class="num">103.649.209</td><td class="num">85.431.202</td><td class="num ">+21,32%</td></tr>
+      <tr data-mod="Holt lineal"><td>Ukraine</td><td>Holt lineal</td><td class="num">2,24%</td><td class="num">37.732.836</td><td class="num">3.881.875</td><td class="num">31.990.132</td><td class="num ">-87,87%</td></tr>
+      <tr data-mod="Holt lineal"><td>United Arab Emirates</td><td>Holt lineal</td><td class="num">2,66%</td><td class="num">10.642.081</td><td class="num">29.940.278</td><td class="num">15.367.392</td><td class="num ">+94,83%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>United Kingdom</td><td>Holt amortiguado</td><td class="num">0,59%</td><td class="num">68.682.962</td><td class="num">81.914.491</td><td class="num">75.504.681</td><td class="num win-c">+8,49%</td></tr>
+      <tr data-mod="Holt lineal"><td>United Republic of Tanzania</td><td>Holt lineal</td><td class="num">3,53%</td><td class="num">66.617.606</td><td class="num">145.859.569</td><td class="num">129.621.102</td><td class="num ">+12,53%</td></tr>
+      <tr data-mod="Holt lineal"><td>United States Virgin Islands</td><td>Holt lineal</td><td class="num">9,00%</td><td class="num">85.701</td><td class="num">66.561</td><td class="num">71.226</td><td class="num win-c">-6,55%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>United States of America</td><td>Holt amortiguado</td><td class="num">0,51%</td><td class="num">343.477.335</td><td class="num">391.544.664</td><td class="num">380.846.910</td><td class="num win-c">+2,81%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Uruguay</td><td>Holt amortiguado</td><td class="num">0,28%</td><td class="num">3.388.080</td><td class="num">3.327.705</td><td class="num">3.254.354</td><td class="num win-c">+2,25%</td></tr>
+      <tr data-mod="Holt lineal"><td>Uzbekistan</td><td>Holt lineal</td><td class="num">0,65%</td><td class="num">35.652.307</td><td class="num">61.529.881</td><td class="num">52.210.754</td><td class="num ">+17,85%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Vanuatu</td><td>Holt amortiguado</td><td class="num">0,29%</td><td class="num">320.408</td><td class="num">575.434</td><td class="num">534.388</td><td class="num win-c">+7,68%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Venezuela (Bolivarian Republic of)</td><td>Holt amortiguado</td><td class="num">6,91%</td><td class="num">28.300.854</td><td class="num">30.019.891</td><td class="num">31.094.883</td><td class="num win-c">-3,46%</td></tr>
+      <tr data-mod="Holt lineal"><td>Viet Nam</td><td>Holt lineal</td><td class="num">0,31%</td><td class="num">100.352.192</td><td class="num">120.297.961</td><td class="num">110.008.908</td><td class="num win-c">+9,35%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Wallis and Futuna Islands</td><td>Holt amortiguado</td><td class="num">1,02%</td><td class="num">11.370</td><td class="num">10.426</td><td class="num">10.148</td><td class="num win-c">+2,74%</td></tr>
+      <tr data-mod="Holt lineal"><td>Western Sahara</td><td>Holt lineal</td><td class="num">4,67%</td><td class="num">579.729</td><td class="num">971.985</td><td class="num">777.316</td><td class="num ">+25,04%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Yemen</td><td>Holt amortiguado</td><td class="num">0,37%</td><td class="num">39.390.799</td><td class="num">84.072.970</td><td class="num">70.976.403</td><td class="num ">+18,45%</td></tr>
+      <tr data-mod="Holt amortiguado"><td>Zambia</td><td>Holt amortiguado</td><td class="num">1,76%</td><td class="num">20.723.965</td><td class="num">41.892.200</td><td class="num">38.083.386</td><td class="num win-c">+10,00%</td></tr>
+      <tr data-mod="Holt lineal"><td>Zimbabwe</td><td>Holt lineal</td><td class="num">0,68%</td><td class="num">16.340.822</td><td class="num">25.699.776</td><td class="num">25.866.384</td><td class="num win-c">-0,64%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.82em;color:var(--gris);margin-top:6px;">Los valores en verde en «Dif. vs ONU» indican países cuya proyección Holt cae dentro de ±10% respecto a la variante mediana oficial de la ONU. Fila resaltada: Costa Rica.</p>
   </div>
 
   <div class="card">
-    <h3>Muestra de resultados por país — Modelo ARIMAX(1,1,1) (Top 10 por menor MAPE)</h3>
-    <input type="text" class="search-box" placeholder="Filtrar país..." onkeyup="filterTable(this, 'tbl-arimax')">
+    <h3>Muestra comparativa del modelo ARIMAX(1,1,1) + PIB (Top 10 por menor MAPE)</h3>
     <table id="tbl-arimax">
       <tr><th>País</th><th class="num">beta_pib</th><th class="num">MAPE ARIMAX</th><th class="num">MAPE Holt</th><th class="num">Mejora vs Holt</th><th class="num">ARIMAX 2050</th><th class="num">ONU 2050</th><th class="num">Dif. vs ONU</th></tr>
       <tr><td>Eritrea</td><td class="num">−0,038</td><td class="num">0,11%</td><td class="num">2,41%</td><td class="num">+2,30%</td><td class="num">8.718.509</td><td class="num">5.696.062</td><td class="num">+53,06%</td></tr>
@@ -394,7 +660,7 @@
 
 <!-- ==================== TAB 3 ==================== -->
 <div id="tab-tbn" class="tab-panel">
-  <h2>3. Resultados del Entrenamiento — Tasa Bruta de Natalidad (TBN) a 2030</h2>
+  <h2>3. Resultados del Entrenamiento y Proyecciones — Natalidad TBN 2030 (201 Países)</h2>
   <div class="card">
     <h3>Variables del clustering K-Means y optimización de k (201 países)</h3>
     <table>
@@ -411,13 +677,231 @@
   </div>
 
   <div class="card">
-    <h3>Perfil de los clusters descubiertos y proyección TBN 2030</h3>
-    <table>
-      <tr><th>Segmento / Caso</th><th class="num">Países</th><th class="num">PIB pc 2023</th><th class="num">Esp. vida</th><th class="num">TBN 2013</th><th class="num">TBN 2023</th><th class="num">Proy. 2030 K-Means</th><th class="num">Proy. 2030 Holt</th></tr>
-      <tr><td><strong>Cluster 0 — Transición avanzada</strong></td><td class="num">129</td><td class="num">$16.815</td><td class="num">77,72 años</td><td class="num">13,30</td><td class="num">10,76</td><td class="num win-txt">8,80</td><td class="num">9,78</td></tr>
-      <tr><td><strong>Cluster 1 — Transición temprana</strong></td><td class="num">72</td><td class="num">$1.437</td><td class="num">66,83 años</td><td class="num">33,06</td><td class="num">28,00</td><td class="num win-txt">24,54</td><td class="num">26,35</td></tr>
-      <tr><td><strong>Costa Rica (ID 188, Cluster 0)</strong></td><td class="num">1</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">10,20</td><td class="num win-txt">8,20</td><td class="num">9,10</td></tr>
-    </table>
+    <h3>Proyección de Tasa Bruta de Natalidad (TBN) al 2030 por país (201 países completos)</h3>
+    <div class="controls-bar">
+      <input type="text" class="search-box" id="search-tbn" placeholder="Buscar país o grupo de ingreso..." onkeyup="filterTbn()">
+      <select class="filter-sel" id="filter-cl" onchange="filterTbn()">
+        <option value="">Todos los clusters</option>
+        <option value="0">Cluster 0 — Transición avanzada (129)</option>
+        <option value="1">Cluster 1 — Transición temprana (72)</option>
+      </select>
+      <span class="count-pill" id="count-tbn">Mostrando 201 de 201 países</span>
+    </div>
+    <div class="table-scroll">
+      <table id="tbl-tbn">
+        <thead>
+          <tr><th>País</th><th>Grupo de ingreso</th><th>Cluster K-Means</th><th class="num">TBN 2023</th><th class="num">TBN 2030 (K-Means)</th><th class="num">TBN 2030 (Holt)</th><th class="num">Dif. (KM − Holt)</th></tr>
+        </thead>
+        <tbody>
+          <tr data-cl="1"><td>Afghanistan</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">35,44</td><td class="num win-c">31,98</td><td class="num">32,48</td><td class="num">-0,50</td></tr>
+      <tr data-cl="0"><td>Albania</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,24</td><td class="num win-c">8,29</td><td class="num">10,02</td><td class="num">-1,73</td></tr>
+      <tr data-cl="0"><td>Algeria</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">19,62</td><td class="num win-c">17,67</td><td class="num">15,67</td><td class="num">2,00</td></tr>
+      <tr data-cl="0"><td>Andorra</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">6,86</td><td class="num win-c">4,90</td><td class="num">6,83</td><td class="num">-1,93</td></tr>
+      <tr data-cl="1"><td>Angola</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">37,59</td><td class="num win-c">34,13</td><td class="num">34,72</td><td class="num">-0,59</td></tr>
+      <tr data-cl="0"><td>Antigua and Barbuda</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,85</td><td class="num win-c">9,89</td><td class="num">10,28</td><td class="num">-0,39</td></tr>
+      <tr data-cl="0"><td>Argentina</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,06</td><td class="num win-c">9,11</td><td class="num">10,86</td><td class="num">-1,75</td></tr>
+      <tr data-cl="0"><td>Armenia</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,78</td><td class="num win-c">9,82</td><td class="num">10,91</td><td class="num">-1,09</td></tr>
+      <tr data-cl="0"><td>Aruba</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,45</td><td class="num win-c">7,50</td><td class="num">8,84</td><td class="num">-1,34</td></tr>
+      <tr data-cl="0"><td>Australia</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,51</td><td class="num win-c">9,55</td><td class="num">10,80</td><td class="num">-1,25</td></tr>
+      <tr data-cl="0"><td>Austria</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,44</td><td class="num win-c">6,48</td><td class="num">6,69</td><td class="num">-0,21</td></tr>
+      <tr data-cl="0"><td>Azerbaijan</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">12,13</td><td class="num win-c">10,17</td><td class="num">10,32</td><td class="num">-0,15</td></tr>
+      <tr data-cl="0"><td>Bahamas</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,85</td><td class="num win-c">8,90</td><td class="num">10,43</td><td class="num">-1,53</td></tr>
+      <tr data-cl="0"><td>Bahrain</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">12,46</td><td class="num win-c">10,51</td><td class="num">9,34</td><td class="num">1,17</td></tr>
+      <tr data-cl="1"><td>Bangladesh</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">20,35</td><td class="num win-c">16,89</td><td class="num">19,55</td><td class="num">-2,66</td></tr>
+      <tr data-cl="0"><td>Barbados</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,17</td><td class="num win-c">9,22</td><td class="num">10,09</td><td class="num">-0,87</td></tr>
+      <tr data-cl="0"><td>Belarus</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">7,14</td><td class="num win-c">5,18</td><td class="num">4,49</td><td class="num">0,69</td></tr>
+      <tr data-cl="0"><td>Belgium</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,68</td><td class="num win-c">6,73</td><td class="num">6,33</td><td class="num">0,40</td></tr>
+      <tr data-cl="0"><td>Belize</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">18,02</td><td class="num win-c">16,07</td><td class="num">20,62</td><td class="num">-4,55</td></tr>
+      <tr data-cl="1"><td>Benin</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">33,88</td><td class="num win-c">30,42</td><td class="num">31,05</td><td class="num">-0,63</td></tr>
+      <tr data-cl="0"><td>Bermuda</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,05</td><td class="num win-c">6,09</td><td class="num">7,52</td><td class="num">-1,43</td></tr>
+      <tr data-cl="0"><td>Bhutan</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">12,66</td><td class="num win-c">10,71</td><td class="num">12,31</td><td class="num">-1,60</td></tr>
+      <tr data-cl="1"><td>Bolivia (Plurinational State of)</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">21,25</td><td class="num win-c">17,79</td><td class="num">19,41</td><td class="num">-1,62</td></tr>
+      <tr data-cl="0"><td>Bosnia and Herzegovina</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">7,71</td><td class="num win-c">5,76</td><td class="num">6,28</td><td class="num">-0,52</td></tr>
+      <tr data-cl="1"><td>Botswana</td><td>Upper-middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">24,71</td><td class="num win-c">21,25</td><td class="num">22,35</td><td class="num">-1,10</td></tr>
+      <tr data-cl="0"><td>Brazil</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">12,32</td><td class="num win-c">10,37</td><td class="num">10,95</td><td class="num">-0,58</td></tr>
+      <tr data-cl="0"><td>Brunei Darussalam</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">13,59</td><td class="num win-c">11,64</td><td class="num">12,39</td><td class="num">-0,75</td></tr>
+      <tr data-cl="0"><td>Bulgaria</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,22</td><td class="num win-c">7,26</td><td class="num">8,87</td><td class="num">-1,61</td></tr>
+      <tr data-cl="1"><td>Burkina Faso</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">31,64</td><td class="num win-c">28,18</td><td class="num">29,90</td><td class="num">-1,72</td></tr>
+      <tr data-cl="1"><td>Burundi</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">33,67</td><td class="num win-c">30,21</td><td class="num">30,94</td><td class="num">-0,73</td></tr>
+      <tr data-cl="0"><td>Cabo Verde</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">12,33</td><td class="num win-c">10,38</td><td class="num">11,89</td><td class="num">-1,51</td></tr>
+      <tr data-cl="1"><td>Cambodia</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">20,75</td><td class="num win-c">17,29</td><td class="num">19,09</td><td class="num">-1,80</td></tr>
+      <tr data-cl="1"><td>Cameroon</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">33,74</td><td class="num win-c">30,28</td><td class="num">32,15</td><td class="num">-1,87</td></tr>
+      <tr data-cl="0"><td>Canada</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,08</td><td class="num win-c">7,12</td><td class="num">8,82</td><td class="num">-1,70</td></tr>
+      <tr data-cl="0"><td>Cayman Islands</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,84</td><td class="num win-c">9,88</td><td class="num">10,56</td><td class="num">-0,68</td></tr>
+      <tr data-cl="1"><td>Central African Republic</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">46,36</td><td class="num win-c">42,90</td><td class="num">48,82</td><td class="num">-5,92</td></tr>
+      <tr data-cl="1"><td>Chad</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">42,40</td><td class="num win-c">38,94</td><td class="num">42,14</td><td class="num">-3,20</td></tr>
+      <tr data-cl="0"><td>Chile</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,96</td><td class="num win-c">7,01</td><td class="num">7,51</td><td class="num">-0,50</td></tr>
+      <tr data-cl="0"><td>China</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">6,26</td><td class="num win-c">4,30</td><td class="num">3,58</td><td class="num">0,72</td></tr>
+      <tr data-cl="0"><td>China, Hong Kong SAR</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">5,55</td><td class="num win-c">3,59</td><td class="num">4,75</td><td class="num">-1,16</td></tr>
+      <tr data-cl="0"><td>China, Macao SAR</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">6,32</td><td class="num win-c">4,37</td><td class="num">4,45</td><td class="num">-0,08</td></tr>
+      <tr data-cl="0"><td>Colombia</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">13,48</td><td class="num win-c">11,52</td><td class="num">11,97</td><td class="num">-0,45</td></tr>
+      <tr data-cl="1"><td>Comoros</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">28,65</td><td class="num win-c">25,19</td><td class="num">26,44</td><td class="num">-1,25</td></tr>
+      <tr data-cl="1"><td>Congo</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">30,63</td><td class="num win-c">27,17</td><td class="num">29,53</td><td class="num">-2,36</td></tr>
+      <tr style="background:#eafaf1;font-weight:600;" data-cl="0"><td>Costa Rica</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,18</td><td class="num win-c">8,22</td><td class="num">9,05</td><td class="num">-0,83</td></tr>
+      <tr data-cl="0"><td>Croatia</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,07</td><td class="num win-c">6,12</td><td class="num">7,86</td><td class="num">-1,74</td></tr>
+      <tr data-cl="0"><td>Cuba</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,71</td><td class="num win-c">6,75</td><td class="num">8,82</td><td class="num">-2,07</td></tr>
+      <tr data-cl="0"><td>Curaçao</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">7,52</td><td class="num win-c">5,56</td><td class="num">7,84</td><td class="num">-2,28</td></tr>
+      <tr data-cl="0"><td>Cyprus</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,80</td><td class="num win-c">8,84</td><td class="num">9,97</td><td class="num">-1,13</td></tr>
+      <tr data-cl="0"><td>Czechia</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,50</td><td class="num win-c">6,54</td><td class="num">6,52</td><td class="num">0,02</td></tr>
+      <tr data-cl="1"><td>Côte d&#x27;Ivoire</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">31,99</td><td class="num win-c">28,53</td><td class="num">29,83</td><td class="num">-1,30</td></tr>
+      <tr data-cl="1"><td>Democratic Republic of the Congo</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">41,30</td><td class="num win-c">37,85</td><td class="num">40,73</td><td class="num">-2,88</td></tr>
+      <tr data-cl="0"><td>Denmark</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,72</td><td class="num win-c">7,76</td><td class="num">9,39</td><td class="num">-1,63</td></tr>
+      <tr data-cl="1"><td>Djibouti</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">20,77</td><td class="num win-c">17,31</td><td class="num">18,04</td><td class="num">-0,73</td></tr>
+      <tr data-cl="0"><td>Dominica</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,09</td><td class="num win-c">9,14</td><td class="num">10,85</td><td class="num">-1,71</td></tr>
+      <tr data-cl="0"><td>Dominican Republic</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">17,93</td><td class="num win-c">15,98</td><td class="num">16,24</td><td class="num">-0,26</td></tr>
+      <tr data-cl="0"><td>Ecuador</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">15,03</td><td class="num win-c">13,08</td><td class="num">12,60</td><td class="num">0,48</td></tr>
+      <tr data-cl="1"><td>Egypt</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">21,00</td><td class="num win-c">17,54</td><td class="num">20,69</td><td class="num">-3,15</td></tr>
+      <tr data-cl="0"><td>El Salvador</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">15,76</td><td class="num win-c">13,80</td><td class="num">15,00</td><td class="num">-1,20</td></tr>
+      <tr data-cl="1"><td>Equatorial Guinea</td><td>Upper-middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">29,60</td><td class="num win-c">26,14</td><td class="num">27,39</td><td class="num">-1,25</td></tr>
+      <tr data-cl="0"><td>Estonia</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,07</td><td class="num win-c">6,12</td><td class="num">6,17</td><td class="num">-0,05</td></tr>
+      <tr data-cl="1"><td>Eswatini</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">24,07</td><td class="num win-c">20,61</td><td class="num">21,88</td><td class="num">-1,27</td></tr>
+      <tr data-cl="1"><td>Ethiopia</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">31,90</td><td class="num win-c">28,44</td><td class="num">29,28</td><td class="num">-0,84</td></tr>
+      <tr data-cl="0"><td>Faroe Islands</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">12,61</td><td class="num win-c">10,65</td><td class="num">12,18</td><td class="num">-1,53</td></tr>
+      <tr data-cl="0"><td>Fiji</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">18,00</td><td class="num win-c">16,04</td><td class="num">17,02</td><td class="num">-0,98</td></tr>
+      <tr data-cl="0"><td>Finland</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">7,78</td><td class="num win-c">5,82</td><td class="num">7,66</td><td class="num">-1,84</td></tr>
+      <tr data-cl="0"><td>France</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,62</td><td class="num win-c">7,66</td><td class="num">9,11</td><td class="num">-1,45</td></tr>
+      <tr data-cl="0"><td>French Polynesia</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,91</td><td class="num win-c">8,95</td><td class="num">9,83</td><td class="num">-0,88</td></tr>
+      <tr data-cl="1"><td>Gabon</td><td>Upper-middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">27,67</td><td class="num win-c">24,21</td><td class="num">24,15</td><td class="num">0,06</td></tr>
+      <tr data-cl="1"><td>Gambia</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">30,43</td><td class="num win-c">26,97</td><td class="num">28,89</td><td class="num">-1,92</td></tr>
+      <tr data-cl="0"><td>Georgia</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,49</td><td class="num win-c">9,54</td><td class="num">11,12</td><td class="num">-1,58</td></tr>
+      <tr data-cl="0"><td>Germany</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,51</td><td class="num win-c">6,55</td><td class="num">7,38</td><td class="num">-0,83</td></tr>
+      <tr data-cl="1"><td>Ghana</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">26,31</td><td class="num win-c">22,85</td><td class="num">25,23</td><td class="num">-2,38</td></tr>
+      <tr data-cl="0"><td>Greece</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">7,19</td><td class="num win-c">5,24</td><td class="num">6,66</td><td class="num">-1,42</td></tr>
+      <tr data-cl="0"><td>Greenland</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">14,11</td><td class="num win-c">12,16</td><td class="num">13,29</td><td class="num">-1,13</td></tr>
+      <tr data-cl="0"><td>Grenada</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,71</td><td class="num win-c">9,76</td><td class="num">11,00</td><td class="num">-1,24</td></tr>
+      <tr data-cl="1"><td>Guatemala</td><td>Upper-middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">20,81</td><td class="num win-c">17,35</td><td class="num">19,47</td><td class="num">-2,12</td></tr>
+      <tr data-cl="1"><td>Guinea</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">33,85</td><td class="num win-c">30,39</td><td class="num">30,51</td><td class="num">-0,12</td></tr>
+      <tr data-cl="1"><td>Guinea-Bissau</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">30,04</td><td class="num win-c">26,58</td><td class="num">28,69</td><td class="num">-2,11</td></tr>
+      <tr data-cl="0"><td>Guyana</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">20,29</td><td class="num win-c">18,33</td><td class="num">18,44</td><td class="num">-0,11</td></tr>
+      <tr data-cl="1"><td>Haiti</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">22,20</td><td class="num win-c">18,74</td><td class="num">20,00</td><td class="num">-1,26</td></tr>
+      <tr data-cl="1"><td>Honduras</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">21,96</td><td class="num win-c">18,50</td><td class="num">20,21</td><td class="num">-1,71</td></tr>
+      <tr data-cl="0"><td>Hungary</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,81</td><td class="num win-c">6,86</td><td class="num">7,41</td><td class="num">-0,55</td></tr>
+      <tr data-cl="0"><td>Iceland</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,22</td><td class="num win-c">9,26</td><td class="num">10,16</td><td class="num">-0,90</td></tr>
+      <tr data-cl="1"><td>India</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">16,15</td><td class="num win-c">12,69</td><td class="num">14,23</td><td class="num">-1,54</td></tr>
+      <tr data-cl="1"><td>Indonesia</td><td>Upper-middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">15,94</td><td class="num win-c">12,48</td><td class="num">14,65</td><td class="num">-2,17</td></tr>
+      <tr data-cl="0"><td>Iran (Islamic Republic of)</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">12,95</td><td class="num win-c">11,00</td><td class="num">11,28</td><td class="num">-0,28</td></tr>
+      <tr data-cl="1"><td>Iraq</td><td>Upper-middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">25,73</td><td class="num win-c">22,27</td><td class="num">24,25</td><td class="num">-1,98</td></tr>
+      <tr data-cl="0"><td>Ireland</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,25</td><td class="num win-c">8,30</td><td class="num">9,08</td><td class="num">-0,78</td></tr>
+      <tr data-cl="0"><td>Isle of Man</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,34</td><td class="num win-c">6,39</td><td class="num">8,05</td><td class="num">-1,66</td></tr>
+      <tr data-cl="0"><td>Israel</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">18,62</td><td class="num win-c">16,66</td><td class="num">18,54</td><td class="num">-1,88</td></tr>
+      <tr data-cl="0"><td>Italy</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">6,46</td><td class="num win-c">4,51</td><td class="num">5,88</td><td class="num">-1,37</td></tr>
+      <tr data-cl="0"><td>Jamaica</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,62</td><td class="num win-c">9,67</td><td class="num">10,72</td><td class="num">-1,05</td></tr>
+      <tr data-cl="0"><td>Japan</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">6,03</td><td class="num win-c">4,07</td><td class="num">5,56</td><td class="num">-1,49</td></tr>
+      <tr data-cl="1"><td>Jordan</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">20,61</td><td class="num win-c">17,15</td><td class="num">18,51</td><td class="num">-1,36</td></tr>
+      <tr data-cl="0"><td>Kazakhstan</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">20,14</td><td class="num win-c">18,18</td><td class="num">17,51</td><td class="num">0,67</td></tr>
+      <tr data-cl="1"><td>Kenya</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">27,11</td><td class="num win-c">23,65</td><td class="num">25,97</td><td class="num">-2,32</td></tr>
+      <tr data-cl="0"><td>Kiribati</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">25,81</td><td class="num win-c">23,86</td><td class="num">23,74</td><td class="num">0,12</td></tr>
+      <tr data-cl="0"><td>Kosovo (under UNSC res. 1244)</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">12,07</td><td class="num win-c">10,11</td><td class="num">9,59</td><td class="num">0,52</td></tr>
+      <tr data-cl="0"><td>Kuwait</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,20</td><td class="num win-c">8,24</td><td class="num">5,97</td><td class="num">2,27</td></tr>
+      <tr data-cl="1"><td>Kyrgyzstan</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">21,31</td><td class="num win-c">17,85</td><td class="num">20,39</td><td class="num">-2,54</td></tr>
+      <tr data-cl="1"><td>Lao People&#x27;s Democratic Republic</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">21,27</td><td class="num win-c">17,81</td><td class="num">18,89</td><td class="num">-1,08</td></tr>
+      <tr data-cl="0"><td>Latvia</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">7,57</td><td class="num win-c">5,62</td><td class="num">5,31</td><td class="num">0,31</td></tr>
+      <tr data-cl="0"><td>Lebanon</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">16,14</td><td class="num win-c">14,19</td><td class="num">15,42</td><td class="num">-1,23</td></tr>
+      <tr data-cl="1"><td>Lesotho</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">24,11</td><td class="num win-c">20,65</td><td class="num">23,12</td><td class="num">-2,47</td></tr>
+      <tr data-cl="1"><td>Liberia</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">30,96</td><td class="num win-c">27,50</td><td class="num">28,33</td><td class="num">-0,83</td></tr>
+      <tr data-cl="0"><td>Libya</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">17,02</td><td class="num win-c">15,07</td><td class="num">14,53</td><td class="num">0,54</td></tr>
+      <tr data-cl="0"><td>Lithuania</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">7,51</td><td class="num win-c">5,56</td><td class="num">6,83</td><td class="num">-1,27</td></tr>
+      <tr data-cl="0"><td>Luxembourg</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,44</td><td class="num win-c">8,49</td><td class="num">10,70</td><td class="num">-2,21</td></tr>
+      <tr data-cl="1"><td>Madagascar</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">32,10</td><td class="num win-c">28,64</td><td class="num">30,31</td><td class="num">-1,67</td></tr>
+      <tr data-cl="1"><td>Malawi</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">31,38</td><td class="num win-c">27,92</td><td class="num">29,71</td><td class="num">-1,79</td></tr>
+      <tr data-cl="0"><td>Malaysia</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">12,41</td><td class="num win-c">10,46</td><td class="num">12,63</td><td class="num">-2,17</td></tr>
+      <tr data-cl="0"><td>Maldives</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,02</td><td class="num win-c">9,06</td><td class="num">8,81</td><td class="num">0,25</td></tr>
+      <tr data-cl="1"><td>Mali</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">40,03</td><td class="num win-c">36,57</td><td class="num">38,48</td><td class="num">-1,91</td></tr>
+      <tr data-cl="0"><td>Malta</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">7,90</td><td class="num win-c">5,95</td><td class="num">7,05</td><td class="num">-1,10</td></tr>
+      <tr data-cl="0"><td>Marshall Islands</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">21,14</td><td class="num win-c">19,18</td><td class="num">16,66</td><td class="num">2,52</td></tr>
+      <tr data-cl="1"><td>Mauritania</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">34,42</td><td class="num win-c">30,96</td><td class="num">33,08</td><td class="num">-2,12</td></tr>
+      <tr data-cl="0"><td>Mauritius</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,27</td><td class="num win-c">7,31</td><td class="num">8,08</td><td class="num">-0,77</td></tr>
+      <tr data-cl="0"><td>Mexico</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">15,71</td><td class="num win-c">13,75</td><td class="num">13,69</td><td class="num">0,06</td></tr>
+      <tr data-cl="1"><td>Micronesia (Fed. States of)</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">22,30</td><td class="num win-c">18,84</td><td class="num">21,17</td><td class="num">-2,33</td></tr>
+      <tr data-cl="0"><td>Monaco</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,44</td><td class="num win-c">7,49</td><td class="num">9,02</td><td class="num">-1,53</td></tr>
+      <tr data-cl="1"><td>Mongolia</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">18,94</td><td class="num win-c">15,49</td><td class="num">15,82</td><td class="num">-0,33</td></tr>
+      <tr data-cl="0"><td>Montenegro</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,02</td><td class="num win-c">9,06</td><td class="num">9,87</td><td class="num">-0,81</td></tr>
+      <tr data-cl="1"><td>Morocco</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">16,70</td><td class="num win-c">13,24</td><td class="num">15,00</td><td class="num">-1,76</td></tr>
+      <tr data-cl="1"><td>Mozambique</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">37,49</td><td class="num win-c">34,03</td><td class="num">36,11</td><td class="num">-2,08</td></tr>
+      <tr data-cl="1"><td>Myanmar</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">16,70</td><td class="num win-c">13,24</td><td class="num">15,56</td><td class="num">-2,32</td></tr>
+      <tr data-cl="1"><td>Namibia</td><td>Upper-middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">25,89</td><td class="num win-c">22,43</td><td class="num">24,39</td><td class="num">-1,96</td></tr>
+      <tr data-cl="1"><td>Nepal</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">19,34</td><td class="num win-c">15,88</td><td class="num">17,91</td><td class="num">-2,03</td></tr>
+      <tr data-cl="0"><td>Netherlands</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,28</td><td class="num win-c">7,32</td><td class="num">8,21</td><td class="num">-0,89</td></tr>
+      <tr data-cl="0"><td>New Zealand</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,45</td><td class="num win-c">9,50</td><td class="num">11,40</td><td class="num">-1,90</td></tr>
+      <tr data-cl="1"><td>Nicaragua</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">19,38</td><td class="num win-c">15,92</td><td class="num">17,29</td><td class="num">-1,37</td></tr>
+      <tr data-cl="1"><td>Niger</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">41,89</td><td class="num win-c">38,43</td><td class="num">41,77</td><td class="num">-3,34</td></tr>
+      <tr data-cl="1"><td>Nigeria</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">32,95</td><td class="num win-c">29,49</td><td class="num">31,79</td><td class="num">-2,30</td></tr>
+      <tr data-cl="0"><td>North Macedonia</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,21</td><td class="num win-c">7,26</td><td class="num">8,24</td><td class="num">-0,98</td></tr>
+      <tr data-cl="0"><td>Norway</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,34</td><td class="num win-c">7,38</td><td class="num">8,43</td><td class="num">-1,05</td></tr>
+      <tr data-cl="0"><td>Oman</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">16,85</td><td class="num win-c">14,89</td><td class="num">16,84</td><td class="num">-1,95</td></tr>
+      <tr data-cl="1"><td>Pakistan</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">27,81</td><td class="num win-c">24,35</td><td class="num">26,43</td><td class="num">-2,08</td></tr>
+      <tr data-cl="0"><td>Palau</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,90</td><td class="num win-c">8,94</td><td class="num">10,02</td><td class="num">-1,08</td></tr>
+      <tr data-cl="0"><td>Panama</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">16,03</td><td class="num win-c">14,07</td><td class="num">14,84</td><td class="num">-0,77</td></tr>
+      <tr data-cl="1"><td>Papua New Guinea</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">24,58</td><td class="num win-c">21,12</td><td class="num">21,53</td><td class="num">-0,41</td></tr>
+      <tr data-cl="0"><td>Paraguay</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">19,98</td><td class="num win-c">18,03</td><td class="num">17,88</td><td class="num">0,15</td></tr>
+      <tr data-cl="0"><td>Peru</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">15,94</td><td class="num win-c">13,99</td><td class="num">14,41</td><td class="num">-0,42</td></tr>
+      <tr data-cl="1"><td>Philippines</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">16,02</td><td class="num win-c">12,56</td><td class="num">15,87</td><td class="num">-3,31</td></tr>
+      <tr data-cl="0"><td>Poland</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,20</td><td class="num win-c">6,25</td><td class="num">7,99</td><td class="num">-1,74</td></tr>
+      <tr data-cl="0"><td>Portugal</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,31</td><td class="num win-c">6,35</td><td class="num">8,13</td><td class="num">-1,78</td></tr>
+      <tr data-cl="0"><td>Puerto Rico</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">5,82</td><td class="num win-c">3,86</td><td class="num">4,03</td><td class="num">-0,17</td></tr>
+      <tr data-cl="0"><td>Qatar</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,91</td><td class="num win-c">7,95</td><td class="num">9,42</td><td class="num">-1,47</td></tr>
+      <tr data-cl="0"><td>Republic of Korea</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">4,57</td><td class="num win-c">2,61</td><td class="num">3,34</td><td class="num">-0,73</td></tr>
+      <tr data-cl="0"><td>Republic of Moldova</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,76</td><td class="num win-c">8,80</td><td class="num">10,67</td><td class="num">-1,87</td></tr>
+      <tr data-cl="0"><td>Romania</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,60</td><td class="num win-c">7,65</td><td class="num">9,03</td><td class="num">-1,38</td></tr>
+      <tr data-cl="0"><td>Russian Federation</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,92</td><td class="num win-c">6,96</td><td class="num">8,11</td><td class="num">-1,15</td></tr>
+      <tr data-cl="1"><td>Rwanda</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">28,35</td><td class="num win-c">24,89</td><td class="num">26,12</td><td class="num">-1,23</td></tr>
+      <tr data-cl="0"><td>Saint Kitts and Nevis</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,74</td><td class="num win-c">9,79</td><td class="num">11,07</td><td class="num">-1,28</td></tr>
+      <tr data-cl="0"><td>Saint Lucia</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">11,26</td><td class="num win-c">9,31</td><td class="num">8,57</td><td class="num">0,74</td></tr>
+      <tr data-cl="0"><td>Saint Vincent and the Grenadines</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">12,16</td><td class="num win-c">10,20</td><td class="num">11,28</td><td class="num">-1,08</td></tr>
+      <tr data-cl="0"><td>Samoa</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">25,40</td><td class="num win-c">23,45</td><td class="num">21,53</td><td class="num">1,92</td></tr>
+      <tr data-cl="0"><td>San Marino</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">5,94</td><td class="num win-c">3,98</td><td class="num">4,87</td><td class="num">-0,89</td></tr>
+      <tr data-cl="1"><td>Sao Tome and Principe</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">28,18</td><td class="num win-c">24,73</td><td class="num">27,87</td><td class="num">-3,14</td></tr>
+      <tr data-cl="0"><td>Saudi Arabia</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">16,42</td><td class="num win-c">14,46</td><td class="num">21,19</td><td class="num">-6,73</td></tr>
+      <tr data-cl="1"><td>Senegal</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">29,42</td><td class="num win-c">25,96</td><td class="num">29,27</td><td class="num">-3,31</td></tr>
+      <tr data-cl="0"><td>Serbia</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,84</td><td class="num win-c">6,88</td><td class="num">7,87</td><td class="num">-0,99</td></tr>
+      <tr data-cl="0"><td>Seychelles</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">13,63</td><td class="num win-c">11,67</td><td class="num">12,65</td><td class="num">-0,98</td></tr>
+      <tr data-cl="1"><td>Sierra Leone</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">30,60</td><td class="num win-c">27,14</td><td class="num">26,92</td><td class="num">0,22</td></tr>
+      <tr data-cl="0"><td>Singapore</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,20</td><td class="num win-c">6,25</td><td class="num">7,19</td><td class="num">-0,94</td></tr>
+      <tr data-cl="0"><td>Sint Maarten (Dutch part)</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,13</td><td class="num win-c">7,17</td><td class="num">8,68</td><td class="num">-1,51</td></tr>
+      <tr data-cl="0"><td>Slovakia</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,47</td><td class="num win-c">7,52</td><td class="num">8,67</td><td class="num">-1,15</td></tr>
+      <tr data-cl="0"><td>Slovenia</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,45</td><td class="num win-c">6,50</td><td class="num">7,90</td><td class="num">-1,40</td></tr>
+      <tr data-cl="1"><td>Solomon Islands</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">26,94</td><td class="num win-c">23,48</td><td class="num">25,33</td><td class="num">-1,85</td></tr>
+      <tr data-cl="1"><td>Somalia</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">42,96</td><td class="num win-c">39,50</td><td class="num">41,70</td><td class="num">-2,20</td></tr>
+      <tr data-cl="1"><td>South Africa</td><td>Upper-middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">18,77</td><td class="num win-c">15,32</td><td class="num">17,84</td><td class="num">-2,52</td></tr>
+      <tr data-cl="0"><td>Spain</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">7,03</td><td class="num win-c">5,08</td><td class="num">6,61</td><td class="num">-1,53</td></tr>
+      <tr data-cl="0"><td>Sri Lanka</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">14,11</td><td class="num win-c">12,15</td><td class="num">13,57</td><td class="num">-1,42</td></tr>
+      <tr data-cl="0"><td>State of Palestine</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">27,06</td><td class="num win-c">25,11</td><td class="num">24,73</td><td class="num">0,38</td></tr>
+      <tr data-cl="1"><td>Sudan</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">33,61</td><td class="num win-c">30,15</td><td class="num">33,57</td><td class="num">-3,42</td></tr>
+      <tr data-cl="0"><td>Suriname</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">17,30</td><td class="num win-c">15,34</td><td class="num">16,60</td><td class="num">-1,26</td></tr>
+      <tr data-cl="0"><td>Sweden</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,28</td><td class="num win-c">7,33</td><td class="num">7,08</td><td class="num">0,25</td></tr>
+      <tr data-cl="0"><td>Switzerland</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,44</td><td class="num win-c">7,48</td><td class="num">8,82</td><td class="num">-1,34</td></tr>
+      <tr data-cl="1"><td>Tajikistan</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">26,12</td><td class="num win-c">22,66</td><td class="num">23,98</td><td class="num">-1,32</td></tr>
+      <tr data-cl="0"><td>Thailand</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">8,24</td><td class="num win-c">6,29</td><td class="num">7,44</td><td class="num">-1,15</td></tr>
+      <tr data-cl="1"><td>Timor-Leste</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">22,08</td><td class="num win-c">18,62</td><td class="num">20,68</td><td class="num">-2,06</td></tr>
+      <tr data-cl="1"><td>Togo</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">31,14</td><td class="num win-c">27,68</td><td class="num">28,77</td><td class="num">-1,09</td></tr>
+      <tr data-cl="0"><td>Tonga</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">23,12</td><td class="num win-c">21,16</td><td class="num">22,02</td><td class="num">-0,86</td></tr>
+      <tr data-cl="0"><td>Trinidad and Tobago</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,71</td><td class="num win-c">8,75</td><td class="num">9,33</td><td class="num">-0,58</td></tr>
+      <tr data-cl="0"><td>Tunisia</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">13,75</td><td class="num win-c">11,79</td><td class="num">12,24</td><td class="num">-0,45</td></tr>
+      <tr data-cl="0"><td>Turkmenistan</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">21,74</td><td class="num win-c">19,79</td><td class="num">17,68</td><td class="num">2,11</td></tr>
+      <tr data-cl="0"><td>Turks and Caicos Islands</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,74</td><td class="num win-c">8,78</td><td class="num">9,51</td><td class="num">-0,73</td></tr>
+      <tr data-cl="0"><td>Tuvalu</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">23,08</td><td class="num win-c">21,12</td><td class="num">17,93</td><td class="num">3,19</td></tr>
+      <tr data-cl="0"><td>Türkiye</td><td>Upper-middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">12,28</td><td class="num win-c">10,33</td><td class="num">11,39</td><td class="num">-1,06</td></tr>
+      <tr data-cl="1"><td>Uganda</td><td>Low-income countries</td><td>Cl. 1 — Temprana</td><td class="num">35,20</td><td class="num win-c">31,74</td><td class="num">32,18</td><td class="num">-0,44</td></tr>
+      <tr data-cl="0"><td>Ukraine</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">5,62</td><td class="num win-c">3,67</td><td class="num">4,42</td><td class="num">-0,75</td></tr>
+      <tr data-cl="0"><td>United Arab Emirates</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,77</td><td class="num win-c">7,82</td><td class="num">10,66</td><td class="num">-2,84</td></tr>
+      <tr data-cl="0"><td>United Kingdom</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,02</td><td class="num win-c">8,07</td><td class="num">9,78</td><td class="num">-1,71</td></tr>
+      <tr data-cl="1"><td>United Republic of Tanzania</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">35,22</td><td class="num win-c">31,76</td><td class="num">33,70</td><td class="num">-1,94</td></tr>
+      <tr data-cl="0"><td>United States of America</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">10,65</td><td class="num win-c">8,69</td><td class="num">9,69</td><td class="num">-1,00</td></tr>
+      <tr data-cl="0"><td>Uruguay</td><td>High-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">9,87</td><td class="num win-c">7,92</td><td class="num">9,60</td><td class="num">-1,68</td></tr>
+      <tr data-cl="1"><td>Uzbekistan</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">26,46</td><td class="num win-c">23,01</td><td class="num">26,28</td><td class="num">-3,27</td></tr>
+      <tr data-cl="0"><td>Vanuatu</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">28,05</td><td class="num win-c">26,10</td><td class="num">24,83</td><td class="num">1,27</td></tr>
+      <tr data-cl="1"><td>Venezuela (Bolivarian Republic of)</td><td>No income group available</td><td>Cl. 1 — Temprana</td><td class="num">15,09</td><td class="num win-c">11,63</td><td class="num">15,29</td><td class="num">-3,66</td></tr>
+      <tr data-cl="0"><td>Viet Nam</td><td>Middle-income countries</td><td>Cl. 0 — Avanzada</td><td class="num">13,83</td><td class="num win-c">11,88</td><td class="num">12,73</td><td class="num">-0,85</td></tr>
+      <tr data-cl="1"><td>Zambia</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">33,08</td><td class="num win-c">29,62</td><td class="num">30,78</td><td class="num">-1,16</td></tr>
+      <tr data-cl="1"><td>Zimbabwe</td><td>Middle-income countries</td><td>Cl. 1 — Temprana</td><td class="num">30,41</td><td class="num win-c">26,95</td><td class="num">29,21</td><td class="num">-2,26</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.82em;color:var(--gris);margin-top:6px;">TBN expresada en nacimientos anuales por cada 1.000 habitantes. Fila resaltada: Costa Rica (TBN 2023 = 10,20 → 2030 K-Means = 8,20 / Holt = 9,10).</p>
+  </div>
+
+  <div class="card">
+    <h3>Perfil de clusters y validación backtest 2013 → 2023</h3>
     <div class="callout">
       <strong>Backtest 2013 → 2023 (201 países):</strong> Baseline persistencia MAPE = <strong>20,5%</strong> · Holt univariado MAPE = <strong>12,3%</strong> (40% países con error &lt; 10%) · <strong>K-Means por cluster MAPE = 7,3%</strong> (<strong>63%</strong> de países con error &lt; 10%). Correlación entre K-Means y Holt a 2030: <strong>0,992</strong> (diferencia mediana: 1,28 puntos de TBN).
     </div>
@@ -434,12 +918,266 @@
 
 <!-- ==================== TAB 4 ==================== -->
 <div id="tab-proy" class="tab-panel">
-  <h2>4. Proyecciones Finales Agregadas y Exploración de Datos</h2>
+  <h2>4. Tabla Consolidada por País (Población 2050 + TBN 2030) y EDA</h2>
   <div class="callout">
     <strong>Resumen de predicciones globales resultantes:</strong><br>
     • <strong>Población mundial 2050:</strong> pasa de <strong>8,06 mil millones</strong> (2023) a <strong>10,50 mil millones</strong> según el modelo ganador <em>Holt amortiguado</em> (+8,7% sobre los <strong>9,66 mil millones</strong> de la variante mediana ONU WPP 2024).<br>
-    • <strong>Natalidad mundial (TBN) al 2030:</strong> desciende de manera generalizada en ambos regímenes de desarrollo: en el <strong>Cluster 0</strong> (129 países, incl. Costa Rica) pasa de <strong>10,76</strong> a <strong>8,80 nac./1.000 hab.</strong> (<em>Holt: 9,78</em>) y en el <strong>Cluster 1</strong> (72 países) de <strong>28,00</strong> a <strong>24,54 nac./1.000 hab.</strong> (<em>Holt: 26,35</em>).
+    • <strong>Natalidad mundial (TBN) al 2030:</strong> en el <strong>Cluster 0</strong> (129 países, incl. Costa Rica) baja de <strong>10,76</strong> a <strong>8,80 nac./1.000 hab.</strong> (<em>Holt: 9,78</em>) y en el <strong>Cluster 1</strong> (72 países) de <strong>28,00</strong> a <strong>24,54 nac./1.000 hab.</strong> (<em>Holt: 26,35</em>).
   </div>
+
+  <div class="card">
+    <h3>Vista consolidada por país: Población (2023 → 2050) y Natalidad TBN (2023 → 2030)</h3>
+    <div class="controls-bar">
+      <input type="text" class="search-box" id="search-all" placeholder="Buscar país en vista consolidada..." onkeyup="filterAll()">
+      <span class="count-pill" id="count-all">Mostrando 236 de 236 países</span>
+    </div>
+    <div class="table-scroll">
+      <table id="tbl-all">
+        <thead>
+          <tr><th>País</th><th class="num">Pob. 2023</th><th class="num">Pob. 2050 (Holt)</th><th class="num">Pob. 2050 (ONU)</th><th>Cluster TBN</th><th class="num">TBN 2023</th><th class="num">TBN 2030 (K-Means)</th><th class="num">TBN 2030 (Holt)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Afghanistan</td><td class="num">41.454.761</td><td class="num win-c">73.789.251</td><td class="num">76.885.134</td><td>Cl. 1</td><td class="num">35,44</td><td class="num win-c">31,98</td><td class="num">32,48</td></tr>
+      <tr><td>Albania</td><td class="num">2.811.655</td><td class="num win-c">2.483.986</td><td class="num">2.240.166</td><td>Cl. 0</td><td class="num">10,24</td><td class="num win-c">8,29</td><td class="num">10,02</td></tr>
+      <tr><td>Algeria</td><td class="num">46.164.219</td><td class="num win-c">69.194.975</td><td class="num">59.565.554</td><td>Cl. 0</td><td class="num">19,62</td><td class="num win-c">17,67</td><td class="num">15,67</td></tr>
+      <tr><td>American Samoa</td><td class="num">47.521</td><td class="num win-c">29.933</td><td class="num">37.545</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Andorra</td><td class="num">80.856</td><td class="num win-c">97.212</td><td class="num">82.195</td><td>Cl. 0</td><td class="num">6,86</td><td class="num win-c">4,90</td><td class="num">6,83</td></tr>
+      <tr><td>Angola</td><td class="num">36.749.906</td><td class="num win-c">79.848.755</td><td class="num">74.295.394</td><td>Cl. 1</td><td class="num">37,59</td><td class="num win-c">34,13</td><td class="num">34,72</td></tr>
+      <tr><td>Anguilla</td><td class="num">14.410</td><td class="num win-c">15.827</td><td class="num">14.552</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Antigua and Barbuda</td><td class="num">93.316</td><td class="num win-c">101.786</td><td class="num">95.055</td><td>Cl. 0</td><td class="num">11,85</td><td class="num win-c">9,89</td><td class="num">10,28</td></tr>
+      <tr><td>Argentina</td><td class="num">45.538.401</td><td class="num win-c">48.552.087</td><td class="num">48.308.944</td><td>Cl. 0</td><td class="num">11,06</td><td class="num win-c">9,11</td><td class="num">10,86</td></tr>
+      <tr><td>Armenia</td><td class="num">2.943.393</td><td class="num win-c">3.943.055</td><td class="num">2.495.207</td><td>Cl. 0</td><td class="num">11,78</td><td class="num win-c">9,82</td><td class="num">10,91</td></tr>
+      <tr><td>Aruba</td><td class="num">107.938</td><td class="num win-c">110.503</td><td class="num">100.002</td><td>Cl. 0</td><td class="num">9,45</td><td class="num win-c">7,50</td><td class="num">8,84</td></tr>
+      <tr><td>Australia</td><td class="num">26.451.124</td><td class="num win-c">31.669.190</td><td class="num">32.506.970</td><td>Cl. 0</td><td class="num">11,51</td><td class="num win-c">9,55</td><td class="num">10,80</td></tr>
+      <tr><td>Austria</td><td class="num">9.130.429</td><td class="num win-c">11.097.883</td><td class="num">8.724.332</td><td>Cl. 0</td><td class="num">8,44</td><td class="num win-c">6,48</td><td class="num">6,69</td></tr>
+      <tr><td>Azerbaijan</td><td class="num">10.318.207</td><td class="num win-c">10.866.442</td><td class="num">11.224.923</td><td>Cl. 0</td><td class="num">12,13</td><td class="num win-c">10,17</td><td class="num">10,32</td></tr>
+      <tr><td>Bahamas</td><td class="num">399.440</td><td class="num win-c">450.326</td><td class="num">424.265</td><td>Cl. 0</td><td class="num">10,85</td><td class="num win-c">8,90</td><td class="num">10,43</td></tr>
+      <tr><td>Bahrain</td><td class="num">1.569.666</td><td class="num win-c">2.391.879</td><td class="num">2.139.464</td><td>Cl. 0</td><td class="num">12,46</td><td class="num win-c">10,51</td><td class="num">9,34</td></tr>
+      <tr><td>Bangladesh</td><td class="num">171.466.990</td><td class="num win-c">238.472.422</td><td class="num">214.709.096</td><td>Cl. 1</td><td class="num">20,35</td><td class="num win-c">16,89</td><td class="num">19,55</td></tr>
+      <tr><td>Barbados</td><td class="num">282.336</td><td class="num win-c">282.501</td><td class="num">264.216</td><td>Cl. 0</td><td class="num">11,17</td><td class="num win-c">9,22</td><td class="num">10,09</td></tr>
+      <tr><td>Belarus</td><td class="num">9.115.680</td><td class="num win-c">7.691.011</td><td class="num">7.453.546</td><td>Cl. 0</td><td class="num">7,14</td><td class="num win-c">5,18</td><td class="num">4,49</td></tr>
+      <tr><td>Belgium</td><td class="num">11.712.893</td><td class="num win-c">13.503.592</td><td class="num">11.870.906</td><td>Cl. 0</td><td class="num">8,68</td><td class="num win-c">6,73</td><td class="num">6,33</td></tr>
+      <tr><td>Belize</td><td class="num">411.106</td><td class="num win-c">675.712</td><td class="num">516.627</td><td>Cl. 0</td><td class="num">18,02</td><td class="num win-c">16,07</td><td class="num">20,62</td></tr>
+      <tr><td>Benin</td><td class="num">14.111.034</td><td class="num win-c">26.722.928</td><td class="num">24.433.810</td><td>Cl. 1</td><td class="num">33,88</td><td class="num win-c">30,42</td><td class="num">31,05</td></tr>
+      <tr><td>Bermuda</td><td class="num">64.698</td><td class="num win-c">63.825</td><td class="num">56.937</td><td>Cl. 0</td><td class="num">8,05</td><td class="num win-c">6,09</td><td class="num">7,52</td></tr>
+      <tr><td>Bhutan</td><td class="num">786.385</td><td class="num win-c">949.494</td><td class="num">882.340</td><td>Cl. 0</td><td class="num">12,66</td><td class="num win-c">10,71</td><td class="num">12,31</td></tr>
+      <tr><td>Bolivia (Plurinational State of)</td><td class="num">12.244.160</td><td class="num win-c">17.013.882</td><td class="num">16.110.162</td><td>Cl. 1</td><td class="num">21,25</td><td class="num win-c">17,79</td><td class="num">19,41</td></tr>
+      <tr><td>Bonaire, Sint Eustatius and Saba</td><td class="num">29.898</td><td class="num win-c">79.671</td><td class="num">34.742</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Bosnia and Herzegovina</td><td class="num">3.185.073</td><td class="num win-c">2.695.941</td><td class="num">2.455.167</td><td>Cl. 0</td><td class="num">7,71</td><td class="num win-c">5,76</td><td class="num">6,28</td></tr>
+      <tr><td>Botswana</td><td class="num">2.480.244</td><td class="num win-c">3.547.233</td><td class="num">3.437.430</td><td>Cl. 1</td><td class="num">24,71</td><td class="num win-c">21,25</td><td class="num">22,35</td></tr>
+      <tr><td>Brazil</td><td class="num">211.140.729</td><td class="num win-c">230.576.336</td><td class="num">217.489.300</td><td>Cl. 0</td><td class="num">12,32</td><td class="num win-c">10,37</td><td class="num">10,95</td></tr>
+      <tr><td>British Virgin Islands</td><td class="num">38.985</td><td class="num win-c">66.054</td><td class="num">40.340</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Brunei Darussalam</td><td class="num">458.948</td><td class="num win-c">536.901</td><td class="num">519.551</td><td>Cl. 0</td><td class="num">13,59</td><td class="num win-c">11,64</td><td class="num">12,39</td></tr>
+      <tr><td>Bulgaria</td><td class="num">6.795.803</td><td class="num win-c">6.032.340</td><td class="num">5.402.216</td><td>Cl. 0</td><td class="num">9,22</td><td class="num win-c">7,26</td><td class="num">8,87</td></tr>
+      <tr><td>Burkina Faso</td><td class="num">23.025.776</td><td class="num win-c">40.786.322</td><td class="num">37.304.383</td><td>Cl. 1</td><td class="num">31,64</td><td class="num win-c">28,18</td><td class="num">29,90</td></tr>
+      <tr><td>Burundi</td><td class="num">13.689.450</td><td class="num win-c">27.474.150</td><td class="num">24.131.720</td><td>Cl. 1</td><td class="num">33,67</td><td class="num win-c">30,21</td><td class="num">30,94</td></tr>
+      <tr><td>Cabo Verde</td><td class="num">522.330</td><td class="num win-c">584.323</td><td class="num">566.134</td><td>Cl. 0</td><td class="num">12,33</td><td class="num win-c">10,38</td><td class="num">11,89</td></tr>
+      <tr><td>Cambodia</td><td class="num">17.423.880</td><td class="num win-c">24.638.471</td><td class="num">21.931.455</td><td>Cl. 1</td><td class="num">20,75</td><td class="num win-c">17,29</td><td class="num">19,09</td></tr>
+      <tr><td>Cameroon</td><td class="num">28.372.687</td><td class="num win-c">57.909.930</td><td class="num">51.096.317</td><td>Cl. 1</td><td class="num">33,74</td><td class="num win-c">30,28</td><td class="num">32,15</td></tr>
+      <tr><td>Canada</td><td class="num">39.299.104</td><td class="num win-c">54.680.779</td><td class="num">45.621.882</td><td>Cl. 0</td><td class="num">9,08</td><td class="num win-c">7,12</td><td class="num">8,82</td></tr>
+      <tr><td>Cayman Islands</td><td class="num">73.038</td><td class="num win-c">120.887</td><td class="num">103.958</td><td>Cl. 0</td><td class="num">11,84</td><td class="num win-c">9,88</td><td class="num">10,56</td></tr>
+      <tr><td>Central African Republic</td><td class="num">5.152.420</td><td class="num win-c">6.014.821</td><td class="num">10.616.752</td><td>Cl. 1</td><td class="num">46,36</td><td class="num win-c">42,90</td><td class="num">48,82</td></tr>
+      <tr><td>Chad</td><td class="num">19.319.064</td><td class="num win-c">47.539.919</td><td class="num">38.857.686</td><td>Cl. 1</td><td class="num">42,40</td><td class="num win-c">38,94</td><td class="num">42,14</td></tr>
+      <tr><td>Chile</td><td class="num">19.658.835</td><td class="num win-c">22.742.284</td><td class="num">20.320.306</td><td>Cl. 0</td><td class="num">8,96</td><td class="num win-c">7,01</td><td class="num">7,51</td></tr>
+      <tr><td>China</td><td class="num">1.422.584.932</td><td class="num win-c">1.374.937.317</td><td class="num">1.260.289.094</td><td>Cl. 0</td><td class="num">6,26</td><td class="num win-c">4,30</td><td class="num">3,58</td></tr>
+      <tr><td>China, Hong Kong SAR</td><td class="num">7.442.734</td><td class="num win-c">8.147.095</td><td class="num">6.090.619</td><td>Cl. 0</td><td class="num">5,55</td><td class="num win-c">3,59</td><td class="num">4,75</td></tr>
+      <tr><td>China, Macao SAR</td><td class="num">713.912</td><td class="num win-c">1.029.532</td><td class="num">668.860</td><td>Cl. 0</td><td class="num">6,32</td><td class="num win-c">4,37</td><td class="num">4,45</td></tr>
+      <tr><td>China, Taiwan Province of China</td><td class="num">23.317.145</td><td class="num win-c">21.335.374</td><td class="num">19.434.600</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Colombia</td><td class="num">52.321.152</td><td class="num win-c">70.808.534</td><td class="num">59.385.356</td><td>Cl. 0</td><td class="num">13,48</td><td class="num win-c">11,52</td><td class="num">11,97</td></tr>
+      <tr><td>Comoros</td><td class="num">850.387</td><td class="num win-c">1.429.351</td><td class="num">1.307.558</td><td>Cl. 1</td><td class="num">28,65</td><td class="num win-c">25,19</td><td class="num">26,44</td></tr>
+      <tr><td>Congo</td><td class="num">6.182.885</td><td class="num win-c">11.339.499</td><td class="num">11.006.472</td><td>Cl. 1</td><td class="num">30,63</td><td class="num win-c">27,17</td><td class="num">29,53</td></tr>
+      <tr><td>Cook Islands</td><td class="num">14.222</td><td class="num win-c">9.877</td><td class="num">9.337</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr style="background:#eafaf1;font-weight:600;"><td>Costa Rica</td><td class="num">5.105.526</td><td class="num win-c">5.678.319</td><td class="num">5.354.150</td><td>Cl. 0</td><td class="num">10,18</td><td class="num win-c">8,22</td><td class="num">9,05</td></tr>
+      <tr><td>Croatia</td><td class="num">3.896.024</td><td class="num win-c">3.610.362</td><td class="num">3.234.160</td><td>Cl. 0</td><td class="num">8,07</td><td class="num win-c">6,12</td><td class="num">7,86</td></tr>
+      <tr><td>Cuba</td><td class="num">11.019.930</td><td class="num win-c">10.236.840</td><td class="num">9.382.000</td><td>Cl. 0</td><td class="num">8,71</td><td class="num win-c">6,75</td><td class="num">8,82</td></tr>
+      <tr><td>Curaçao</td><td class="num">185.427</td><td class="num win-c">219.158</td><td class="num">173.498</td><td>Cl. 0</td><td class="num">7,52</td><td class="num win-c">5,56</td><td class="num">7,84</td></tr>
+      <tr><td>Cyprus</td><td class="num">1.344.976</td><td class="num win-c">1.677.427</td><td class="num">1.508.482</td><td>Cl. 0</td><td class="num">10,80</td><td class="num win-c">8,84</td><td class="num">9,97</td></tr>
+      <tr><td>Czechia</td><td class="num">10.809.716</td><td class="num win-c">12.292.517</td><td class="num">9.825.544</td><td>Cl. 0</td><td class="num">8,50</td><td class="num win-c">6,54</td><td class="num">6,52</td></tr>
+      <tr><td>Côte d&#x27;Ivoire</td><td class="num">31.165.654</td><td class="num win-c">61.273.981</td><td class="num">55.746.985</td><td>Cl. 1</td><td class="num">31,99</td><td class="num win-c">28,53</td><td class="num">29,83</td></tr>
+      <tr><td>Dem. People&#x27;s Rep. of Korea</td><td class="num">26.418.204</td><td class="num win-c">28.948.982</td><td class="num">25.787.128</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Democratic Republic of the Congo</td><td class="num">105.789.732</td><td class="num win-c">255.074.351</td><td class="num">218.246.072</td><td>Cl. 1</td><td class="num">41,30</td><td class="num win-c">37,85</td><td class="num">40,73</td></tr>
+      <tr><td>Denmark</td><td class="num">5.948.136</td><td class="num win-c">7.309.581</td><td class="num">6.124.838</td><td>Cl. 0</td><td class="num">9,72</td><td class="num win-c">7,76</td><td class="num">9,39</td></tr>
+      <tr><td>Djibouti</td><td class="num">1.152.944</td><td class="num win-c">1.426.306</td><td class="num">1.530.540</td><td>Cl. 1</td><td class="num">20,77</td><td class="num win-c">17,31</td><td class="num">18,04</td></tr>
+      <tr><td>Dominica</td><td class="num">66.510</td><td class="num win-c">58.521</td><td class="num">63.192</td><td>Cl. 0</td><td class="num">11,09</td><td class="num win-c">9,14</td><td class="num">10,85</td></tr>
+      <tr><td>Dominican Republic</td><td class="num">11.331.266</td><td class="num win-c">13.976.477</td><td class="num">12.996.293</td><td>Cl. 0</td><td class="num">17,93</td><td class="num win-c">15,98</td><td class="num">16,24</td></tr>
+      <tr><td>Ecuador</td><td class="num">17.980.083</td><td class="num win-c">22.194.532</td><td class="num">21.337.238</td><td>Cl. 0</td><td class="num">15,03</td><td class="num win-c">13,08</td><td class="num">12,60</td></tr>
+      <tr><td>Egypt</td><td class="num">114.535.772</td><td class="num win-c">180.682.136</td><td class="num">161.630.192</td><td>Cl. 1</td><td class="num">21,00</td><td class="num win-c">17,54</td><td class="num">20,69</td></tr>
+      <tr><td>El Salvador</td><td class="num">6.309.624</td><td class="num win-c">6.975.663</td><td class="num">6.663.346</td><td>Cl. 0</td><td class="num">15,76</td><td class="num win-c">13,80</td><td class="num">15,00</td></tr>
+      <tr><td>Equatorial Guinea</td><td class="num">1.847.549</td><td class="num win-c">3.221.868</td><td class="num">3.143.728</td><td>Cl. 1</td><td class="num">29,60</td><td class="num win-c">26,14</td><td class="num">27,39</td></tr>
+      <tr><td>Eritrea</td><td class="num">3.470.390</td><td class="num win-c">3.726.385</td><td class="num">5.696.062</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Estonia</td><td class="num">1.367.196</td><td class="num win-c">1.645.857</td><td class="num">1.174.268</td><td>Cl. 0</td><td class="num">8,07</td><td class="num win-c">6,12</td><td class="num">6,17</td></tr>
+      <tr><td>Eswatini</td><td class="num">1.230.506</td><td class="num win-c">1.588.722</td><td class="num">1.505.331</td><td>Cl. 1</td><td class="num">24,07</td><td class="num win-c">20,61</td><td class="num">21,88</td></tr>
+      <tr><td>Ethiopia</td><td class="num">128.691.692</td><td class="num win-c">245.729.232</td><td class="num">225.021.874</td><td>Cl. 1</td><td class="num">31,90</td><td class="num win-c">28,44</td><td class="num">29,28</td></tr>
+      <tr><td>Falkland Islands (Malvinas)</td><td class="num">3.476</td><td class="num win-c">3.311</td><td class="num">3.176</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Faroe Islands</td><td class="num">54.714</td><td class="num win-c">64.619</td><td class="num">63.036</td><td>Cl. 0</td><td class="num">12,61</td><td class="num win-c">10,65</td><td class="num">12,18</td></tr>
+      <tr><td>Fiji</td><td class="num">924.146</td><td class="num win-c">1.037.659</td><td class="num">1.000.261</td><td>Cl. 0</td><td class="num">18,00</td><td class="num win-c">16,04</td><td class="num">17,02</td></tr>
+      <tr><td>Finland</td><td class="num">5.601.186</td><td class="num win-c">6.093.995</td><td class="num">5.351.645</td><td>Cl. 0</td><td class="num">7,78</td><td class="num win-c">5,82</td><td class="num">7,66</td></tr>
+      <tr><td>France</td><td class="num">66.438.822</td><td class="num win-c">69.855.456</td><td class="num">68.219.675</td><td>Cl. 0</td><td class="num">9,62</td><td class="num win-c">7,66</td><td class="num">9,11</td></tr>
+      <tr><td>French Guiana</td><td class="num">303.402</td><td class="num win-c">479.339</td><td class="num">471.916</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>French Polynesia</td><td class="num">281.118</td><td class="num win-c">298.921</td><td class="num">284.750</td><td>Cl. 0</td><td class="num">10,91</td><td class="num win-c">8,95</td><td class="num">9,83</td></tr>
+      <tr><td>Gabon</td><td class="num">2.484.788</td><td class="num win-c">4.323.544</td><td class="num">4.084.533</td><td>Cl. 1</td><td class="num">27,67</td><td class="num win-c">24,21</td><td class="num">24,15</td></tr>
+      <tr><td>Gambia</td><td class="num">2.697.846</td><td class="num win-c">4.816.882</td><td class="num">4.301.896</td><td>Cl. 1</td><td class="num">30,43</td><td class="num win-c">26,97</td><td class="num">28,89</td></tr>
+      <tr><td>Georgia</td><td class="num">3.807.492</td><td class="num win-c">4.066.825</td><td class="num">3.664.014</td><td>Cl. 0</td><td class="num">11,49</td><td class="num win-c">9,54</td><td class="num">11,12</td></tr>
+      <tr><td>Germany</td><td class="num">84.548.231</td><td class="num win-c">88.796.338</td><td class="num">78.294.613</td><td>Cl. 0</td><td class="num">8,51</td><td class="num win-c">6,55</td><td class="num">7,38</td></tr>
+      <tr><td>Ghana</td><td class="num">33.787.914</td><td class="num win-c">54.430.834</td><td class="num">50.553.047</td><td>Cl. 1</td><td class="num">26,31</td><td class="num win-c">22,85</td><td class="num">25,23</td></tr>
+      <tr><td>Gibraltar</td><td class="num">38.470</td><td class="num win-c">70.883</td><td class="num">49.798</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Greece</td><td class="num">10.242.908</td><td class="num win-c">7.438.366</td><td class="num">8.812.070</td><td>Cl. 0</td><td class="num">7,19</td><td class="num win-c">5,24</td><td class="num">6,66</td></tr>
+      <tr><td>Greenland</td><td class="num">55.922</td><td class="num win-c">54.474</td><td class="num">49.898</td><td>Cl. 0</td><td class="num">14,11</td><td class="num win-c">12,16</td><td class="num">13,29</td></tr>
+      <tr><td>Grenada</td><td class="num">117.081</td><td class="num win-c">121.709</td><td class="num">113.244</td><td>Cl. 0</td><td class="num">11,71</td><td class="num win-c">9,76</td><td class="num">11,00</td></tr>
+      <tr><td>Guadeloupe</td><td class="num">376.516</td><td class="num win-c">210.732</td><td class="num">326.318</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Guam</td><td class="num">166.506</td><td class="num win-c">203.290</td><td class="num">191.458</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Guatemala</td><td class="num">18.124.838</td><td class="num win-c">26.671.994</td><td class="num">24.670.857</td><td>Cl. 1</td><td class="num">20,81</td><td class="num win-c">17,35</td><td class="num">19,47</td></tr>
+      <tr><td>Guernsey</td><td class="num">64.017</td><td class="num win-c">72.412</td><td class="num">62.800</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Guinea</td><td class="num">14.405.468</td><td class="num win-c">28.003.942</td><td class="num">23.404.584</td><td>Cl. 1</td><td class="num">33,85</td><td class="num win-c">30,39</td><td class="num">30,51</td></tr>
+      <tr><td>Guinea-Bissau</td><td class="num">2.153.339</td><td class="num win-c">3.948.155</td><td class="num">3.438.608</td><td>Cl. 1</td><td class="num">30,04</td><td class="num win-c">26,58</td><td class="num">28,69</td></tr>
+      <tr><td>Guyana</td><td class="num">826.353</td><td class="num win-c">904.499</td><td class="num">940.608</td><td>Cl. 0</td><td class="num">20,29</td><td class="num win-c">18,33</td><td class="num">18,44</td></tr>
+      <tr><td>Haiti</td><td class="num">11.637.398</td><td class="num win-c">15.901.841</td><td class="num">14.710.862</td><td>Cl. 1</td><td class="num">22,20</td><td class="num win-c">18,74</td><td class="num">20,00</td></tr>
+      <tr><td>Honduras</td><td class="num">10.644.851</td><td class="num win-c">16.395.675</td><td class="num">14.846.778</td><td>Cl. 1</td><td class="num">21,96</td><td class="num win-c">18,50</td><td class="num">20,21</td></tr>
+      <tr><td>Hungary</td><td class="num">9.686.464</td><td class="num win-c">9.744.912</td><td class="num">8.725.347</td><td>Cl. 0</td><td class="num">8,81</td><td class="num win-c">6,86</td><td class="num">7,41</td></tr>
+      <tr><td>Iceland</td><td class="num">387.558</td><td class="num win-c">542.393</td><td class="num">432.993</td><td>Cl. 0</td><td class="num">11,22</td><td class="num win-c">9,26</td><td class="num">10,16</td></tr>
+      <tr><td>India</td><td class="num">1.438.069.596</td><td class="num win-c">1.785.506.191</td><td class="num">1.679.589.259</td><td>Cl. 1</td><td class="num">16,15</td><td class="num win-c">12,69</td><td class="num">14,23</td></tr>
+      <tr><td>Indonesia</td><td class="num">281.190.066</td><td class="num win-c">336.790.884</td><td class="num">320.712.950</td><td>Cl. 1</td><td class="num">15,94</td><td class="num win-c">12,48</td><td class="num">14,65</td></tr>
+      <tr><td>Iran (Islamic Republic of)</td><td class="num">90.608.707</td><td class="num win-c">125.418.013</td><td class="num">101.861.994</td><td>Cl. 0</td><td class="num">12,95</td><td class="num win-c">11,00</td><td class="num">11,28</td></tr>
+      <tr><td>Iraq</td><td class="num">45.074.049</td><td class="num win-c">82.781.837</td><td class="num">71.928.750</td><td>Cl. 1</td><td class="num">25,73</td><td class="num win-c">22,27</td><td class="num">24,25</td></tr>
+      <tr><td>Ireland</td><td class="num">5.196.630</td><td class="num win-c">8.181.076</td><td class="num">5.970.042</td><td>Cl. 0</td><td class="num">10,25</td><td class="num win-c">8,30</td><td class="num">9,08</td></tr>
+      <tr><td>Isle of Man</td><td class="num">84.166</td><td class="num win-c">84.689</td><td class="num">77.970</td><td>Cl. 0</td><td class="num">8,34</td><td class="num win-c">6,39</td><td class="num">8,05</td></tr>
+      <tr><td>Israel</td><td class="num">9.256.314</td><td class="num win-c">14.524.094</td><td class="num">13.092.722</td><td>Cl. 0</td><td class="num">18,62</td><td class="num win-c">16,66</td><td class="num">18,54</td></tr>
+      <tr><td>Italy</td><td class="num">59.499.453</td><td class="num win-c">58.018.819</td><td class="num">51.891.098</td><td>Cl. 0</td><td class="num">6,46</td><td class="num win-c">4,51</td><td class="num">5,88</td></tr>
+      <tr><td>Jamaica</td><td class="num">2.839.786</td><td class="num win-c">2.848.785</td><td class="num">2.454.940</td><td>Cl. 0</td><td class="num">11,62</td><td class="num win-c">9,67</td><td class="num">10,72</td></tr>
+      <tr><td>Japan</td><td class="num">124.370.946</td><td class="num win-c">108.589.331</td><td class="num">105.123.168</td><td>Cl. 0</td><td class="num">6,03</td><td class="num win-c">4,07</td><td class="num">5,56</td></tr>
+      <tr><td>Jersey</td><td class="num">103.674</td><td class="num win-c">106.788</td><td class="num">104.766</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Jordan</td><td class="num">11.439.214</td><td class="num win-c">17.678.600</td><td class="num">16.367.354</td><td>Cl. 1</td><td class="num">20,61</td><td class="num win-c">17,15</td><td class="num">18,51</td></tr>
+      <tr><td>Kazakhstan</td><td class="num">20.330.104</td><td class="num win-c">30.187.371</td><td class="num">26.544.264</td><td>Cl. 0</td><td class="num">20,14</td><td class="num win-c">18,18</td><td class="num">17,51</td></tr>
+      <tr><td>Kenya</td><td class="num">55.339.002</td><td class="num win-c">91.192.601</td><td class="num">83.593.239</td><td>Cl. 1</td><td class="num">27,11</td><td class="num win-c">23,65</td><td class="num">25,97</td></tr>
+      <tr><td>Kiribati</td><td class="num">132.530</td><td class="num win-c">184.003</td><td class="num">182.622</td><td>Cl. 0</td><td class="num">25,81</td><td class="num win-c">23,86</td><td class="num">23,74</td></tr>
+      <tr><td>Kosovo (under UNSC res. 1244)</td><td class="num">1.700.030</td><td class="num win-c">1.280.947</td><td class="num">1.643.618</td><td>Cl. 0</td><td class="num">12,07</td><td class="num win-c">10,11</td><td class="num">9,59</td></tr>
+      <tr><td>Kuwait</td><td class="num">4.838.782</td><td class="num win-c">11.975.883</td><td class="num">6.367.756</td><td>Cl. 0</td><td class="num">10,20</td><td class="num win-c">8,24</td><td class="num">5,97</td></tr>
+      <tr><td>Kyrgyzstan</td><td class="num">7.073.516</td><td class="num win-c">11.128.524</td><td class="num">9.642.952</td><td>Cl. 1</td><td class="num">21,31</td><td class="num win-c">17,85</td><td class="num">20,39</td></tr>
+      <tr><td>Lao People&#x27;s Democratic Republic</td><td class="num">7.664.992</td><td class="num win-c">11.162.966</td><td class="num">9.757.286</td><td>Cl. 1</td><td class="num">21,27</td><td class="num win-c">17,81</td><td class="num">18,89</td></tr>
+      <tr><td>Latvia</td><td class="num">1.882.396</td><td class="num win-c">1.904.986</td><td class="num">1.513.810</td><td>Cl. 0</td><td class="num">7,57</td><td class="num win-c">5,62</td><td class="num">5,31</td></tr>
+      <tr><td>Lebanon</td><td class="num">5.773.492</td><td class="num win-c">6.614.456</td><td class="num">6.999.260</td><td>Cl. 0</td><td class="num">16,14</td><td class="num win-c">14,19</td><td class="num">15,42</td></tr>
+      <tr><td>Lesotho</td><td class="num">2.311.472</td><td class="num win-c">3.113.558</td><td class="num">2.993.076</td><td>Cl. 1</td><td class="num">24,11</td><td class="num win-c">20,65</td><td class="num">23,12</td></tr>
+      <tr><td>Liberia</td><td class="num">5.493.031</td><td class="num win-c">10.642.091</td><td class="num">8.910.530</td><td>Cl. 1</td><td class="num">30,96</td><td class="num win-c">27,50</td><td class="num">28,33</td></tr>
+      <tr><td>Libya</td><td class="num">7.305.659</td><td class="num win-c">8.540.612</td><td class="num">9.260.606</td><td>Cl. 0</td><td class="num">17,02</td><td class="num win-c">15,07</td><td class="num">14,53</td></tr>
+      <tr><td>Liechtenstein</td><td class="num">39.598</td><td class="num win-c">46.912</td><td class="num">43.012</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Lithuania</td><td class="num">2.854.099</td><td class="num win-c">3.605.137</td><td class="num">2.258.774</td><td>Cl. 0</td><td class="num">7,51</td><td class="num win-c">5,56</td><td class="num">6,83</td></tr>
+      <tr><td>Luxembourg</td><td class="num">665.098</td><td class="num win-c">1.077.784</td><td class="num">791.464</td><td>Cl. 0</td><td class="num">10,44</td><td class="num win-c">8,49</td><td class="num">10,70</td></tr>
+      <tr><td>Madagascar</td><td class="num">31.195.932</td><td class="num win-c">58.000.721</td><td class="num">53.185.475</td><td>Cl. 1</td><td class="num">32,10</td><td class="num win-c">28,64</td><td class="num">30,31</td></tr>
+      <tr><td>Malawi</td><td class="num">21.104.482</td><td class="num win-c">37.800.682</td><td class="num">37.361.682</td><td>Cl. 1</td><td class="num">31,38</td><td class="num win-c">27,92</td><td class="num">29,71</td></tr>
+      <tr><td>Malaysia</td><td class="num">35.126.298</td><td class="num win-c">47.625.941</td><td class="num">44.289.772</td><td>Cl. 0</td><td class="num">12,41</td><td class="num win-c">10,46</td><td class="num">12,63</td></tr>
+      <tr><td>Maldives</td><td class="num">525.994</td><td class="num win-c">573.152</td><td class="num">589.962</td><td>Cl. 0</td><td class="num">11,02</td><td class="num win-c">9,06</td><td class="num">8,81</td></tr>
+      <tr><td>Mali</td><td class="num">23.769.128</td><td class="num win-c">50.275.719</td><td class="num">46.154.079</td><td>Cl. 1</td><td class="num">40,03</td><td class="num win-c">36,57</td><td class="num">38,48</td></tr>
+      <tr><td>Malta</td><td class="num">532.956</td><td class="num win-c">679.171</td><td class="num">535.722</td><td>Cl. 0</td><td class="num">7,90</td><td class="num win-c">5,95</td><td class="num">7,05</td></tr>
+      <tr><td>Marshall Islands</td><td class="num">38.827</td><td class="num win-c">18.519</td><td class="num">25.194</td><td>Cl. 0</td><td class="num">21,14</td><td class="num win-c">19,18</td><td class="num">16,66</td></tr>
+      <tr><td>Martinique</td><td class="num">346.002</td><td class="num win-c">264.536</td><td class="num">282.070</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Mauritania</td><td class="num">5.022.442</td><td class="num win-c">10.603.323</td><td class="num">9.415.598</td><td>Cl. 1</td><td class="num">34,42</td><td class="num win-c">30,96</td><td class="num">33,08</td></tr>
+      <tr><td>Mauritius</td><td class="num">1.273.588</td><td class="num win-c">1.228.266</td><td class="num">1.107.196</td><td>Cl. 0</td><td class="num">9,27</td><td class="num win-c">7,31</td><td class="num">8,08</td></tr>
+      <tr><td>Mayotte</td><td class="num">316.016</td><td class="num win-c">804.305</td><td class="num">645.426</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Mexico</td><td class="num">129.739.759</td><td class="num win-c">159.951.176</td><td class="num">148.946.274</td><td>Cl. 0</td><td class="num">15,71</td><td class="num win-c">13,75</td><td class="num">13,69</td></tr>
+      <tr><td>Micronesia (Fed. States of)</td><td class="num">112.630</td><td class="num win-c">124.669</td><td class="num">126.408</td><td>Cl. 1</td><td class="num">22,30</td><td class="num win-c">18,84</td><td class="num">21,17</td></tr>
+      <tr><td>Monaco</td><td class="num">38.956</td><td class="num win-c">39.088</td><td class="num">36.756</td><td>Cl. 0</td><td class="num">9,44</td><td class="num win-c">7,49</td><td class="num">9,02</td></tr>
+      <tr><td>Mongolia</td><td class="num">3.431.932</td><td class="num win-c">4.937.248</td><td class="num">4.501.493</td><td>Cl. 1</td><td class="num">18,94</td><td class="num win-c">15,49</td><td class="num">15,82</td></tr>
+      <tr><td>Montenegro</td><td class="num">633.552</td><td class="num win-c">1.435.484</td><td class="num">533.295</td><td>Cl. 0</td><td class="num">11,02</td><td class="num win-c">9,06</td><td class="num">9,87</td></tr>
+      <tr><td>Montserrat</td><td class="num">4.420</td><td class="num win-c">3.979</td><td class="num">3.692</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Morocco</td><td class="num">37.712.505</td><td class="num win-c">48.194.216</td><td class="num">43.440.430</td><td>Cl. 1</td><td class="num">16,70</td><td class="num win-c">13,24</td><td class="num">15,00</td></tr>
+      <tr><td>Mozambique</td><td class="num">33.635.160</td><td class="num win-c">74.667.043</td><td class="num">63.530.952</td><td>Cl. 1</td><td class="num">37,49</td><td class="num win-c">34,03</td><td class="num">36,11</td></tr>
+      <tr><td>Myanmar</td><td class="num">54.133.798</td><td class="num win-c">65.376.028</td><td class="num">58.623.232</td><td>Cl. 1</td><td class="num">16,70</td><td class="num win-c">13,24</td><td class="num">15,56</td></tr>
+      <tr><td>Namibia</td><td class="num">2.963.095</td><td class="num win-c">5.834.502</td><td class="num">4.512.300</td><td>Cl. 1</td><td class="num">25,89</td><td class="num win-c">22,43</td><td class="num">24,39</td></tr>
+      <tr><td>Nepal</td><td class="num">29.694.614</td><td class="num win-c">29.137.916</td><td class="num">34.642.027</td><td>Cl. 1</td><td class="num">19,34</td><td class="num win-c">15,88</td><td class="num">17,91</td></tr>
+      <tr><td>Netherlands</td><td class="num">18.092.524</td><td class="num win-c">23.991.044</td><td class="num">18.958.475</td><td>Cl. 0</td><td class="num">9,28</td><td class="num win-c">7,32</td><td class="num">8,21</td></tr>
+      <tr><td>New Caledonia</td><td class="num">289.870</td><td class="num win-c">360.446</td><td class="num">340.580</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>New Zealand</td><td class="num">5.172.836</td><td class="num win-c">6.416.099</td><td class="num">5.755.288</td><td>Cl. 0</td><td class="num">11,45</td><td class="num win-c">9,50</td><td class="num">11,40</td></tr>
+      <tr><td>Nicaragua</td><td class="num">6.823.613</td><td class="num win-c">9.503.320</td><td class="num">8.756.430</td><td>Cl. 1</td><td class="num">19,38</td><td class="num win-c">15,92</td><td class="num">17,29</td></tr>
+      <tr><td>Niger</td><td class="num">26.159.867</td><td class="num win-c">59.990.723</td><td class="num">52.513.876</td><td>Cl. 1</td><td class="num">41,89</td><td class="num win-c">38,43</td><td class="num">41,77</td></tr>
+      <tr><td>Nigeria</td><td class="num">227.882.945</td><td class="num win-c">386.605.122</td><td class="num">359.185.556</td><td>Cl. 1</td><td class="num">32,95</td><td class="num win-c">29,49</td><td class="num">31,79</td></tr>
+      <tr><td>Niue</td><td class="num">1.818</td><td class="num win-c">1.756</td><td class="num">1.966</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>North Macedonia</td><td class="num">1.831.802</td><td class="num win-c">1.618.190</td><td class="num">1.512.688</td><td>Cl. 0</td><td class="num">9,21</td><td class="num win-c">7,26</td><td class="num">8,24</td></tr>
+      <tr><td>Northern Mariana Islands</td><td class="num">45.143</td><td class="num win-c">36.544</td><td class="num">42.764</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Norway</td><td class="num">5.519.167</td><td class="num win-c">7.348.400</td><td class="num">5.899.829</td><td>Cl. 0</td><td class="num">9,34</td><td class="num win-c">7,38</td><td class="num">8,43</td></tr>
+      <tr><td>Oman</td><td class="num">5.049.269</td><td class="num win-c">29.416.242</td><td class="num">7.827.002</td><td>Cl. 0</td><td class="num">16,85</td><td class="num win-c">14,89</td><td class="num">16,84</td></tr>
+      <tr><td>Pakistan</td><td class="num">247.504.496</td><td class="num win-c">365.608.611</td><td class="num">371.863.793</td><td>Cl. 1</td><td class="num">27,81</td><td class="num win-c">24,35</td><td class="num">26,43</td></tr>
+      <tr><td>Palau</td><td class="num">17.728</td><td class="num win-c">17.296</td><td class="num">15.518</td><td>Cl. 0</td><td class="num">10,90</td><td class="num win-c">8,94</td><td class="num">10,02</td></tr>
+      <tr><td>Panama</td><td class="num">4.458.759</td><td class="num win-c">6.182.789</td><td class="num">5.630.680</td><td>Cl. 0</td><td class="num">16,03</td><td class="num win-c">14,07</td><td class="num">14,84</td></tr>
+      <tr><td>Papua New Guinea</td><td class="num">10.389.635</td><td class="num win-c">16.395.312</td><td class="num">14.906.590</td><td>Cl. 1</td><td class="num">24,58</td><td class="num win-c">21,12</td><td class="num">21,53</td></tr>
+      <tr><td>Paraguay</td><td class="num">6.844.146</td><td class="num win-c">9.540.559</td><td class="num">8.640.464</td><td>Cl. 0</td><td class="num">19,98</td><td class="num win-c">18,03</td><td class="num">17,88</td></tr>
+      <tr><td>Peru</td><td class="num">33.845.617</td><td class="num win-c">45.546.914</td><td class="num">40.583.876</td><td>Cl. 0</td><td class="num">15,94</td><td class="num win-c">13,99</td><td class="num">14,41</td></tr>
+      <tr><td>Philippines</td><td class="num">114.891.199</td><td class="num win-c">137.360.015</td><td class="num">134.373.439</td><td>Cl. 1</td><td class="num">16,02</td><td class="num win-c">12,56</td><td class="num">15,87</td></tr>
+      <tr><td>Poland</td><td class="num">38.762.844</td><td class="num win-c">45.448.722</td><td class="num">32.814.096</td><td>Cl. 0</td><td class="num">8,20</td><td class="num win-c">6,25</td><td class="num">7,99</td></tr>
+      <tr><td>Portugal</td><td class="num">10.430.738</td><td class="num win-c">10.559.849</td><td class="num">9.770.270</td><td>Cl. 0</td><td class="num">8,31</td><td class="num win-c">6,35</td><td class="num">8,13</td></tr>
+      <tr><td>Puerto Rico</td><td class="num">3.242.022</td><td class="num win-c">3.270.610</td><td class="num">2.503.994</td><td>Cl. 0</td><td class="num">5,82</td><td class="num win-c">3,86</td><td class="num">4,03</td></tr>
+      <tr><td>Qatar</td><td class="num">2.979.082</td><td class="num win-c">5.059.883</td><td class="num">4.164.460</td><td>Cl. 0</td><td class="num">9,91</td><td class="num win-c">7,95</td><td class="num">9,42</td></tr>
+      <tr><td>Republic of Korea</td><td class="num">51.748.739</td><td class="num win-c">50.845.161</td><td class="num">45.143.134</td><td>Cl. 0</td><td class="num">4,57</td><td class="num win-c">2,61</td><td class="num">3,34</td></tr>
+      <tr><td>Republic of Moldova</td><td class="num">3.067.070</td><td class="num win-c">3.634.473</td><td class="num">2.351.809</td><td>Cl. 0</td><td class="num">10,76</td><td class="num win-c">8,80</td><td class="num">10,67</td></tr>
+      <tr><td>Republic of Naoero</td><td class="num">11.875</td><td class="num win-c">14.058</td><td class="num">15.758</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Romania</td><td class="num">19.118.478</td><td class="num win-c">18.354.665</td><td class="num">16.027.266</td><td>Cl. 0</td><td class="num">9,60</td><td class="num win-c">7,65</td><td class="num">9,03</td></tr>
+      <tr><td>Russian Federation</td><td class="num">145.440.500</td><td class="num win-c">141.726.780</td><td class="num">136.132.775</td><td>Cl. 0</td><td class="num">8,92</td><td class="num win-c">6,96</td><td class="num">8,11</td></tr>
+      <tr><td>Rwanda</td><td class="num">13.954.472</td><td class="num win-c">27.836.474</td><td class="num">22.707.910</td><td>Cl. 1</td><td class="num">28,35</td><td class="num win-c">24,89</td><td class="num">26,12</td></tr>
+      <tr><td>Réunion</td><td class="num">874.883</td><td class="num win-c">937.066</td><td class="num">941.413</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Saint Barthélemy</td><td class="num">11.085</td><td class="num win-c">14.339</td><td class="num">12.788</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Saint Helena</td><td class="num">5.288</td><td class="num win-c">4.535</td><td class="num">3.968</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Saint Kitts and Nevis</td><td class="num">46.758</td><td class="num win-c">47.311</td><td class="num">44.250</td><td>Cl. 0</td><td class="num">11,74</td><td class="num win-c">9,79</td><td class="num">11,07</td></tr>
+      <tr><td>Saint Lucia</td><td class="num">179.284</td><td class="num win-c">190.201</td><td class="num">172.080</td><td>Cl. 0</td><td class="num">11,26</td><td class="num win-c">9,31</td><td class="num">8,57</td></tr>
+      <tr><td>Saint Martin (French part)</td><td class="num">27.514</td><td class="num win-c">13.630</td><td class="num">18.795</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Saint Pierre and Miquelon</td><td class="num">5.682</td><td class="num win-c">4.474</td><td class="num">4.258</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Saint Vincent and the Grenadines</td><td class="num">101.322</td><td class="num win-c">83.613</td><td class="num">88.942</td><td>Cl. 0</td><td class="num">12,16</td><td class="num win-c">10,20</td><td class="num">11,28</td></tr>
+      <tr><td>Samoa</td><td class="num">216.663</td><td class="num win-c">258.188</td><td class="num">272.726</td><td>Cl. 0</td><td class="num">25,40</td><td class="num win-c">23,45</td><td class="num">21,53</td></tr>
+      <tr><td>San Marino</td><td class="num">33.732</td><td class="num win-c">31.764</td><td class="num">33.696</td><td>Cl. 0</td><td class="num">5,94</td><td class="num win-c">3,98</td><td class="num">4,87</td></tr>
+      <tr><td>Sao Tome and Principe</td><td class="num">230.872</td><td class="num win-c">381.872</td><td class="num">365.114</td><td>Cl. 1</td><td class="num">28,18</td><td class="num win-c">24,73</td><td class="num">27,87</td></tr>
+      <tr><td>Saudi Arabia</td><td class="num">33.264.292</td><td class="num win-c">74.849.633</td><td class="num">47.693.910</td><td>Cl. 0</td><td class="num">16,42</td><td class="num win-c">14,46</td><td class="num">21,19</td></tr>
+      <tr><td>Senegal</td><td class="num">18.077.574</td><td class="num win-c">34.441.644</td><td class="num">30.364.954</td><td>Cl. 1</td><td class="num">29,42</td><td class="num win-c">25,96</td><td class="num">29,27</td></tr>
+      <tr><td>Serbia</td><td class="num">6.773.201</td><td class="num win-c">6.304.514</td><td class="num">5.532.870</td><td>Cl. 0</td><td class="num">8,84</td><td class="num win-c">6,88</td><td class="num">7,87</td></tr>
+      <tr><td>Seychelles</td><td class="num">127.950</td><td class="num win-c">214.631</td><td class="num">141.746</td><td>Cl. 0</td><td class="num">13,63</td><td class="num win-c">11,67</td><td class="num">12,65</td></tr>
+      <tr><td>Sierra Leone</td><td class="num">8.460.512</td><td class="num win-c">15.304.193</td><td class="num">12.948.325</td><td>Cl. 1</td><td class="num">30,60</td><td class="num win-c">27,14</td><td class="num">26,92</td></tr>
+      <tr><td>Singapore</td><td class="num">5.789.090</td><td class="num win-c">8.093.610</td><td class="num">6.081.692</td><td>Cl. 0</td><td class="num">8,20</td><td class="num win-c">6,25</td><td class="num">7,19</td></tr>
+      <tr><td>Sint Maarten (Dutch part)</td><td class="num">42.749</td><td class="num win-c">63.036</td><td class="num">51.016</td><td>Cl. 0</td><td class="num">9,13</td><td class="num win-c">7,17</td><td class="num">8,68</td></tr>
+      <tr><td>Slovakia</td><td class="num">5.518.054</td><td class="num win-c">6.878.591</td><td class="num">4.936.488</td><td>Cl. 0</td><td class="num">9,47</td><td class="num win-c">7,52</td><td class="num">8,67</td></tr>
+      <tr><td>Slovenia</td><td class="num">2.118.396</td><td class="num win-c">2.158.221</td><td class="num">1.981.553</td><td>Cl. 0</td><td class="num">8,45</td><td class="num win-c">6,50</td><td class="num">7,90</td></tr>
+      <tr><td>Solomon Islands</td><td class="num">800.006</td><td class="num win-c">1.527.687</td><td class="num">1.309.110</td><td>Cl. 1</td><td class="num">26,94</td><td class="num win-c">23,48</td><td class="num">25,33</td></tr>
+      <tr><td>Somalia</td><td class="num">18.358.615</td><td class="num win-c">42.162.653</td><td class="num">37.206.512</td><td>Cl. 1</td><td class="num">42,96</td><td class="num win-c">39,50</td><td class="num">41,70</td></tr>
+      <tr><td>South Africa</td><td class="num">63.212.384</td><td class="num win-c">90.476.239</td><td class="num">79.177.328</td><td>Cl. 1</td><td class="num">18,77</td><td class="num win-c">15,32</td><td class="num">17,84</td></tr>
+      <tr><td>South Sudan</td><td class="num">11.483.374</td><td class="num win-c">17.812.478</td><td class="num">18.341.974</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Spain</td><td class="num">47.911.580</td><td class="num win-c">49.544.365</td><td class="num">44.928.558</td><td>Cl. 0</td><td class="num">7,03</td><td class="num win-c">5,08</td><td class="num">6,61</td></tr>
+      <tr><td>Sri Lanka</td><td class="num">22.971.617</td><td class="num win-c">26.986.988</td><td class="num">24.813.690</td><td>Cl. 0</td><td class="num">14,11</td><td class="num win-c">12,15</td><td class="num">13,57</td></tr>
+      <tr><td>State of Palestine</td><td class="num">5.409.202</td><td class="num win-c">9.133.268</td><td class="num">8.451.891</td><td>Cl. 0</td><td class="num">27,06</td><td class="num win-c">25,11</td><td class="num">24,73</td></tr>
+      <tr><td>Sudan</td><td class="num">50.042.790</td><td class="num win-c">71.596.009</td><td class="num">85.206.382</td><td>Cl. 1</td><td class="num">33,61</td><td class="num win-c">30,15</td><td class="num">33,57</td></tr>
+      <tr><td>Suriname</td><td class="num">628.886</td><td class="num win-c">747.011</td><td class="num">733.904</td><td>Cl. 0</td><td class="num">17,30</td><td class="num win-c">15,34</td><td class="num">16,60</td></tr>
+      <tr><td>Sweden</td><td class="num">10.551.494</td><td class="num win-c">12.440.236</td><td class="num">11.309.630</td><td>Cl. 0</td><td class="num">9,28</td><td class="num win-c">7,33</td><td class="num">7,08</td></tr>
+      <tr><td>Switzerland</td><td class="num">8.870.561</td><td class="num win-c">10.445.088</td><td class="num">9.342.586</td><td>Cl. 0</td><td class="num">9,44</td><td class="num win-c">7,48</td><td class="num">8,82</td></tr>
+      <tr><td>Syrian Arab Republic</td><td class="num">23.594.623</td><td class="num win-c">53.766.077</td><td class="num">37.793.372</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Tajikistan</td><td class="num">10.389.798</td><td class="num win-c">17.916.383</td><td class="num">15.574.642</td><td>Cl. 1</td><td class="num">26,12</td><td class="num win-c">22,66</td><td class="num">23,98</td></tr>
+      <tr><td>Thailand</td><td class="num">71.702.435</td><td class="num win-c">70.957.246</td><td class="num">66.382.735</td><td>Cl. 0</td><td class="num">8,24</td><td class="num win-c">6,29</td><td class="num">7,44</td></tr>
+      <tr><td>Timor-Leste</td><td class="num">1.384.286</td><td class="num win-c">2.161.841</td><td class="num">1.889.250</td><td>Cl. 1</td><td class="num">22,08</td><td class="num win-c">18,62</td><td class="num">20,68</td></tr>
+      <tr><td>Togo</td><td class="num">9.304.338</td><td class="num win-c">17.470.496</td><td class="num">15.584.778</td><td>Cl. 1</td><td class="num">31,14</td><td class="num win-c">27,68</td><td class="num">28,77</td></tr>
+      <tr><td>Tokelau</td><td class="num">2.398</td><td class="num win-c">8.273</td><td class="num">3.822</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Tonga</td><td class="num">104.598</td><td class="num win-c">96.780</td><td class="num">105.194</td><td>Cl. 0</td><td class="num">23,12</td><td class="num win-c">21,16</td><td class="num">22,02</td></tr>
+      <tr><td>Trinidad and Tobago</td><td class="num">1.502.932</td><td class="num win-c">1.708.325</td><td class="num">1.399.800</td><td>Cl. 0</td><td class="num">10,71</td><td class="num win-c">8,75</td><td class="num">9,33</td></tr>
+      <tr><td>Tunisia</td><td class="num">12.200.431</td><td class="num win-c">14.260.961</td><td class="num">13.145.141</td><td>Cl. 0</td><td class="num">13,75</td><td class="num win-c">11,79</td><td class="num">12,24</td></tr>
+      <tr><td>Turkmenistan</td><td class="num">7.364.438</td><td class="num win-c">12.102.137</td><td class="num">9.639.708</td><td>Cl. 0</td><td class="num">21,74</td><td class="num win-c">19,79</td><td class="num">17,68</td></tr>
+      <tr><td>Turks and Caicos Islands</td><td class="num">46.198</td><td class="num win-c">55.445</td><td class="num">50.988</td><td>Cl. 0</td><td class="num">10,74</td><td class="num win-c">8,78</td><td class="num">9,51</td></tr>
+      <tr><td>Tuvalu</td><td class="num">9.816</td><td class="num win-c">7.995</td><td class="num">9.780</td><td>Cl. 0</td><td class="num">23,08</td><td class="num win-c">21,12</td><td class="num">17,93</td></tr>
+      <tr><td>Türkiye</td><td class="num">87.270.502</td><td class="num win-c">93.194.664</td><td class="num">91.258.061</td><td>Cl. 0</td><td class="num">12,28</td><td class="num win-c">10,33</td><td class="num">11,39</td></tr>
+      <tr><td>Uganda</td><td class="num">48.656.602</td><td class="num win-c">103.649.209</td><td class="num">85.431.202</td><td>Cl. 1</td><td class="num">35,20</td><td class="num win-c">31,74</td><td class="num">32,18</td></tr>
+      <tr><td>Ukraine</td><td class="num">37.732.836</td><td class="num win-c">3.881.875</td><td class="num">31.990.132</td><td>Cl. 0</td><td class="num">5,62</td><td class="num win-c">3,67</td><td class="num">4,42</td></tr>
+      <tr><td>United Arab Emirates</td><td class="num">10.642.081</td><td class="num win-c">29.940.278</td><td class="num">15.367.392</td><td>Cl. 0</td><td class="num">9,77</td><td class="num win-c">7,82</td><td class="num">10,66</td></tr>
+      <tr><td>United Kingdom</td><td class="num">68.682.962</td><td class="num win-c">81.914.491</td><td class="num">75.504.681</td><td>Cl. 0</td><td class="num">10,02</td><td class="num win-c">8,07</td><td class="num">9,78</td></tr>
+      <tr><td>United Republic of Tanzania</td><td class="num">66.617.606</td><td class="num win-c">145.859.569</td><td class="num">129.621.102</td><td>Cl. 1</td><td class="num">35,22</td><td class="num win-c">31,76</td><td class="num">33,70</td></tr>
+      <tr><td>United States Virgin Islands</td><td class="num">85.701</td><td class="num win-c">66.561</td><td class="num">71.226</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>United States of America</td><td class="num">343.477.335</td><td class="num win-c">391.544.664</td><td class="num">380.846.910</td><td>Cl. 0</td><td class="num">10,65</td><td class="num win-c">8,69</td><td class="num">9,69</td></tr>
+      <tr><td>Uruguay</td><td class="num">3.388.080</td><td class="num win-c">3.327.705</td><td class="num">3.254.354</td><td>Cl. 0</td><td class="num">9,87</td><td class="num win-c">7,92</td><td class="num">9,60</td></tr>
+      <tr><td>Uzbekistan</td><td class="num">35.652.307</td><td class="num win-c">61.529.881</td><td class="num">52.210.754</td><td>Cl. 1</td><td class="num">26,46</td><td class="num win-c">23,01</td><td class="num">26,28</td></tr>
+      <tr><td>Vanuatu</td><td class="num">320.408</td><td class="num win-c">575.434</td><td class="num">534.388</td><td>Cl. 0</td><td class="num">28,05</td><td class="num win-c">26,10</td><td class="num">24,83</td></tr>
+      <tr><td>Venezuela (Bolivarian Republic of)</td><td class="num">28.300.854</td><td class="num win-c">30.019.891</td><td class="num">31.094.883</td><td>Cl. 1</td><td class="num">15,09</td><td class="num win-c">11,63</td><td class="num">15,29</td></tr>
+      <tr><td>Viet Nam</td><td class="num">100.352.192</td><td class="num win-c">120.297.961</td><td class="num">110.008.908</td><td>Cl. 0</td><td class="num">13,83</td><td class="num win-c">11,88</td><td class="num">12,73</td></tr>
+      <tr><td>Wallis and Futuna Islands</td><td class="num">11.370</td><td class="num win-c">10.426</td><td class="num">10.148</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Western Sahara</td><td class="num">579.729</td><td class="num win-c">971.985</td><td class="num">777.316</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Yemen</td><td class="num">39.390.799</td><td class="num win-c">84.072.970</td><td class="num">70.976.403</td><td>Sin PIB</td><td class="num">—</td><td class="num win-c">—</td><td class="num">—</td></tr>
+      <tr><td>Zambia</td><td class="num">20.723.965</td><td class="num win-c">41.892.200</td><td class="num">38.083.386</td><td>Cl. 1</td><td class="num">33,08</td><td class="num win-c">29,62</td><td class="num">30,78</td></tr>
+      <tr><td>Zimbabwe</td><td class="num">16.340.822</td><td class="num win-c">25.699.776</td><td class="num">25.866.384</td><td>Cl. 1</td><td class="num">30,41</td><td class="num win-c">26,95</td><td class="num">29,21</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="card">
     <h3>Crecimiento poblacional histórico (1950–2023) vs. proyectado Holt (2024–2050) por grupo de ingreso</h3>
     <table>
@@ -451,20 +1189,6 @@
       <tr><td>No income group available</td><td class="num">11</td><td class="num">0,91%</td><td class="num">0,72%</td></tr>
     </table>
     <p style="margin-top:10px;font-size:.92em;"><strong>Países con mayor crecimiento proyectado a 2050:</strong> Omán (6,74% anual), Emiratos Árabes Unidos (3,91%), Mayotte (3,52%), Kuwait (3,41%) y Chad (3,39%).</p>
-  </div>
-
-  <div class="card">
-    <h3>Proyección oficial ONU WPP 2024 de referencia — Caso Costa Rica (2024–2037)</h3>
-    <table>
-      <tr><th>Año</th><th class="num">Población ONU</th><th>Año</th><th class="num">Población ONU</th></tr>
-      <tr><td>2024</td><td class="num">5.129.910</td><td>2031</td><td class="num">5.268.134</td></tr>
-      <tr><td>2025</td><td class="num">5.152.950</td><td>2032</td><td class="num">5.283.808</td></tr>
-      <tr><td>2026</td><td class="num">5.174.789</td><td>2033</td><td class="num">5.298.513</td></tr>
-      <tr><td>2027</td><td class="num">5.195.555</td><td>2034</td><td class="num">5.312.162</td></tr>
-      <tr><td>2028</td><td class="num">5.215.254</td><td>2035</td><td class="num">5.324.699</td></tr>
-      <tr><td>2029</td><td class="num">5.233.881</td><td>2036</td><td class="num">5.336.139</td></tr>
-      <tr><td>2030</td><td class="num">5.251.497</td><td>2037</td><td class="num">5.346.410</td></tr>
-    </table>
   </div>
 
   <div class="card">
@@ -500,14 +1224,46 @@ function openTab(evt, tabId) {
   evt.currentTarget.classList.add("active");
 }
 
-function filterTable(input, tableId) {
-  var filter = input.value.toLowerCase();
-  var table = document.getElementById(tableId);
-  var trs = table.getElementsByTagName("tr");
-  for (var i = 1; i < trs.length; i++) {
-    var txt = trs[i].textContent || trs[i].innerText;
-    trs[i].style.display = txt.toLowerCase().indexOf(filter) > -1 ? "" : "none";
-  }
+function filterPop() {
+  var q = document.getElementById("search-pop").value.toLowerCase();
+  var mod = document.getElementById("filter-mod").value;
+  var trs = document.querySelectorAll("#tbl-holt tbody tr");
+  var shown = 0;
+  trs.forEach(function(tr) {
+    var txt = tr.textContent.toLowerCase();
+    var okMod = !mod || tr.dataset.mod === mod;
+    var okQ = txt.indexOf(q) > -1;
+    if (okMod && okQ) { tr.style.display = ""; shown++; }
+    else tr.style.display = "none";
+  });
+  document.getElementById("count-pop").textContent = "Mostrando " + shown + " de " + trs.length + " países";
+}
+
+function filterTbn() {
+  var q = document.getElementById("search-tbn").value.toLowerCase();
+  var cl = document.getElementById("filter-cl").value;
+  var trs = document.querySelectorAll("#tbl-tbn tbody tr");
+  var shown = 0;
+  trs.forEach(function(tr) {
+    var txt = tr.textContent.toLowerCase();
+    var okCl = !cl || tr.dataset.cl === cl;
+    var okQ = txt.indexOf(q) > -1;
+    if (okCl && okQ) { tr.style.display = ""; shown++; }
+    else tr.style.display = "none";
+  });
+  document.getElementById("count-tbn").textContent = "Mostrando " + shown + " de " + trs.length + " países";
+}
+
+function filterAll() {
+  var q = document.getElementById("search-all").value.toLowerCase();
+  var trs = document.querySelectorAll("#tbl-all tbody tr");
+  var shown = 0;
+  trs.forEach(function(tr) {
+    var txt = tr.textContent.toLowerCase();
+    if (txt.indexOf(q) > -1) { tr.style.display = ""; shown++; }
+    else tr.style.display = "none";
+  });
+  document.getElementById("count-all").textContent = "Mostrando " + shown + " de " + trs.length + " países";
 }
 </script>
 </body>

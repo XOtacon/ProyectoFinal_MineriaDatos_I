@@ -15,7 +15,9 @@
 |---|---|
 | `Documento_Tecnico_Final_Mineria_de_Datos.docx` | Documento técnico completo (Fases 1 a 5 CRISP-DM, evaluación de la POC, Anexo E7 Manual de Usuario y *Runbook* de Soporte, 17 tablas y 13 figuras en formato APA 7). |
 | `Presentacion_Proyecto_Final.html` | Presentación interactiva en formato HTML (10 diapositivas) con introducción, modelos, variables, competencias, proyecciones, conclusiones y visor integrado de demostración hacia los otros HTML. |
-| `POC_E5_Modelos_Entrenados_y_Proyecciones.html` | Evidencia interactiva del entregable E5 (POC): especificación de los 3 modelos entrenados, tablas Delta, métricas de backtesting, muestras de países y proyecciones finales. |
+| `POC_E5_Modelos_Entrenados_y_Proyecciones.html` | Evidencia interactiva del entregable E5 (POC): especificación de los 3 modelos entrenados, tablas Delta, métricas de backtesting y proyecciones completas de los 236 países (Población 2050) y 201 países (TBN 2030). |
+| `proyeccion_poblacion_2050_paises.csv` | Exportación completa de Databricks (`unpd_proyeccion_metricas`) con la proyección de población a 2050 y métricas MAPE de los 236 países. |
+| `proyeccion_tbn_2030_paises.csv` | Exportación completa de Databricks (`unpd_tbn_proyeccion_2030`) con cluster K-Means y proyección TBN a 2030 de los 201 países. |
 | `Proyección poblacional Mundial (1).ipynb` | Notebook reproducible ejecutado en Databricks: ingesta vía APIs públicas (ONU WPP 2024 + Banco Mundial WDI), almacenamiento en tablas Delta (`unpd_*`), modelado, *backtesting* y visualizaciones. |
 | `Informe_Analisis_Modelos_Poblacion.html` | Reporte ejecutivo autocontenido con los 6 KPIs principales del proyecto, hallazgos de análisis exploratorio y comparativa de modelos. |
 | `Portada.docx` | Portada oficial institucional del documento. |
