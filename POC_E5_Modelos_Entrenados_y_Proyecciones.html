@@ -232,12 +232,12 @@
 </header>
 
 <div class="kpi-grid">
-  <div class="kpi"><div class="val">236</div><div class="lbl">Países modelados (Holt)</div></div>
-  <div class="kpi"><div class="val">87.320</div><div class="lbl">Filas ONU (1950–2023)</div></div>
-  <div class="kpi"><div class="val">11.079</div><div class="lbl">Filas PIB pc (Banco Mundial)</div></div>
+  <div class="kpi"><div class="val">8,06 B</div><div class="lbl">Población mundial 2023</div></div>
+  <div class="kpi naranja"><div class="val">10,50 B</div><div class="lbl">Predicción Holt 2050 (+8,7% vs ONU)</div></div>
+  <div class="kpi teal"><div class="val">9,66 B</div><div class="lbl">Referencia ONU WPP 2050</div></div>
+  <div class="kpi verde"><div class="val">8,80 / 24,54</div><div class="lbl">TBN 2030 (Cl.0 / Cl.1, K-Means)</div></div>
   <div class="kpi verde"><div class="val">1,56%</div><div class="lbl">MAPE Población (Holt amort.)</div></div>
   <div class="kpi verde"><div class="val">7,34%</div><div class="lbl">MAPE TBN (K-Means k=2)</div></div>
-  <div class="kpi teal"><div class="val">9,66 B</div><div class="lbl">ONU 2050 vs 10,50 B Holt</div></div>
 </div>
 
 <div class="tabs">
@@ -249,6 +249,37 @@
 
 <!-- ==================== TAB 1 ==================== -->
 <div id="tab-resumen" class="tab-panel active">
+  <div class="callout" style="margin-top:4px;">
+    <h3 style="color:var(--verde);margin-top:0;margin-bottom:8px;">Dato Resultante Predicho — Síntesis de Proyecciones Finales</h3>
+    <table>
+      <tr><th>Objetivo predicho</th><th>Valor base observado</th><th>Predicción del modelo ganador</th><th>Referencia / modelo comparado</th></tr>
+      <tr>
+        <td><strong>Población mundial al 2050</strong> (suma 236 países)</td>
+        <td>2,49 mil millones (1950) → <strong>8,06 mil millones</strong> (2023)</td>
+        <td class="win-c">10,50 mil millones (Holt amortiguado, +8,7% vs. ONU)</td>
+        <td><strong>9,66 mil millones</strong> (Proyección oficial ONU WPP 2024) · ARIMAX: 11,31 B (en 194 países)</td>
+      </tr>
+      <tr>
+        <td><strong>Natalidad (TBN) al 2030 — Cluster 0</strong> (129 países de transición avanzada)</td>
+        <td>13,30 (2013) → <strong>10,76 nac./1.000 hab.</strong> (2023)</td>
+        <td class="win-c">8,80 nac./1.000 hab. (K-Means k=2)</td>
+        <td><strong>9,78 nac./1.000 hab.</strong> (Holt univariado comparado)</td>
+      </tr>
+      <tr>
+        <td><strong>Natalidad (TBN) al 2030 — Cluster 1</strong> (72 países de transición temprana)</td>
+        <td>33,06 (2013) → <strong>28,00 nac./1.000 hab.</strong> (2023)</td>
+        <td class="win-c">24,54 nac./1.000 hab. (K-Means k=2)</td>
+        <td><strong>26,35 nac./1.000 hab.</strong> (Holt univariado comparado)</td>
+      </tr>
+      <tr>
+        <td><strong>Caso focal Costa Rica</strong> (Cluster 0, ID 188)</td>
+        <td>TBN 2023: <strong>10,20 nac./1.000 hab.</strong></td>
+        <td class="win-c">TBN 2030: 8,20 nac./1.000 hab. (K-Means)</td>
+        <td>TBN 2030 Holt: <strong>9,10</strong> · Población ONU 2030: <strong>5.251.497 hab.</strong></td>
+      </tr>
+    </table>
+  </div>
+
   <h2>1. Modelos Entrenados en la POC</h2>
   <div class="grid-3">
     <div class="model-box win">
@@ -404,6 +435,11 @@
 <!-- ==================== TAB 4 ==================== -->
 <div id="tab-proy" class="tab-panel">
   <h2>4. Proyecciones Finales Agregadas y Exploración de Datos</h2>
+  <div class="callout">
+    <strong>Resumen de predicciones globales resultantes:</strong><br>
+    • <strong>Población mundial 2050:</strong> pasa de <strong>8,06 mil millones</strong> (2023) a <strong>10,50 mil millones</strong> según el modelo ganador <em>Holt amortiguado</em> (+8,7% sobre los <strong>9,66 mil millones</strong> de la variante mediana ONU WPP 2024).<br>
+    • <strong>Natalidad mundial (TBN) al 2030:</strong> desciende de manera generalizada en ambos regímenes de desarrollo: en el <strong>Cluster 0</strong> (129 países, incl. Costa Rica) pasa de <strong>10,76</strong> a <strong>8,80 nac./1.000 hab.</strong> (<em>Holt: 9,78</em>) y en el <strong>Cluster 1</strong> (72 países) de <strong>28,00</strong> a <strong>24,54 nac./1.000 hab.</strong> (<em>Holt: 26,35</em>).
+  </div>
   <div class="card">
     <h3>Crecimiento poblacional histórico (1950–2023) vs. proyectado Holt (2024–2050) por grupo de ingreso</h3>
     <table>
